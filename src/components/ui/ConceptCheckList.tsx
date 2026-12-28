@@ -1,11 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ConceptCheck } from "@/data/chapter3";
 import { Inline } from "@/components/math/Tex";
+import { loadCheckAnswers, saveCheckAnswers } from "@/lib/progress";
 
 export function ConceptCheckList({ items, id }: { items: readonly ConceptCheck[]; id?: string }) {
  const [answers, setAnswers] = useState<Record<string, boolean>>({});
+ const hydrated = useRef(false);
+
+ // Restore saved answers after mount (client-only, so first render matches SSR).
+ useEffect(() => {
+  if (id) {
+   const saved = loadCheckAnswers(id);
+   if (Object.keys(saved).length > 0) setAnswers(saved);
+  }
+  hydrated.current = true;
+ }, [id]);
+
+ // Autosave answers on every change.
+ useEffect(() => {
+  if (!id || !hydrated.current) return;
+  saveCheckAnswers(id, answers);
+ }, [answers, id]);
  const answered = Object.keys(answers).length;
  const correct = items.filter((item) => answers[item.id] === item.answer).length;
  const pct = items.length > 0 ? Math.round((correct / items.length) * 100) : 0;

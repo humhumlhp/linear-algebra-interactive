@@ -6,6 +6,7 @@ import { SECTIONS_CH4 } from "@/data/chapter4";
 import { SECTIONS_CH6 } from "@/data/chapter6";
 import { setTheme, useTheme } from "@/lib/theme";
 import { FormulaDrawer, type ChapterId } from "./FormulaDrawer";
+import { clearProgress } from "@/lib/progress";
 
 export function LectureShell({
  activeChapter,
@@ -108,6 +109,16 @@ export function LectureShell({
     <div className="glass-tile p-3">
      <div className="flex items-center justify-between font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
       <span>Progress</span>
+      <button
+        type="button"
+        onClick={() => {
+          clearProgress();
+          onSelectSection("6.1");
+        }}
+        className="rounded-full border border-[#E7E7E9] px-2 py-0.5 font-sans text-[10px] font-semibold text-[#74747B] transition hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-white/10 dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
+      >
+        Reset
+      </button>
       <span className="font-mono font-bold text-[#1C1C1E] dark:text-[#A1A1AA]">{progressPct}%</span>
      </div>
      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">

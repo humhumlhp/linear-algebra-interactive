@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadProgress, saveProgress } from "@/lib/progress";
 import type { SectionId } from "@/data/chapter3";
 import type { Section4Id } from "@/data/chapter4";
 import type { Section6Id } from "@/data/chapter6";
@@ -80,17 +81,28 @@ const VIEWS: Record<AnySectionId, React.ComponentType<ViewProps>> = {
 export default function Page() {
   const [section, setSection] = useState<AnySectionId>("6.1");
 
+  // Restore saved progress after mount (client-only: first render must match SSR).
+  useEffect(() => {
+    const saved = loadProgress().section;
+    if (saved && saved in VIEWS && saved !== section) setSection(saved as AnySectionId);
+  }, []);
+
+  const selectSection = (id: string) => {
+    setSection(id as AnySectionId);
+    saveProgress({ section: id });
+  };
+
   const handleSelectChapter = (ch: ChapterId) => {
-    if (ch === "3" && !section.startsWith("3.")) setSection("3.1");
-    if (ch === "4" && !section.startsWith("4.")) setSection("4.1");
-    if (ch === "6" && !section.startsWith("6.")) setSection("6.1");
+    if (ch === "3" && !section.startsWith("3.")) selectSection("3.1");
+    if (ch === "4" && !section.startsWith("4.")) selectSection("4.1");
+    if (ch === "6" && !section.startsWith("6.")) selectSection("6.1");
   };
 
   const ActiveView = VIEWS[section];
   return (
     <ActiveView
       onSelectChapter={handleSelectChapter}
-      onSelectSection={(id) => setSection(id as AnySectionId)}
+      onSelectSection={selectSection}
     />
   );
 }
