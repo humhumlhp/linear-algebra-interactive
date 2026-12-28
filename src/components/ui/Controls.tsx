@@ -124,7 +124,7 @@ export function PillTabs<T extends string>({
       {opt.badge && (
        <span
         className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-         active ? "bg-[#FAFAF8] text-white" : "bg-white text-slate-500 dark:bg-white/10 dark:text-slate-400"
+         active ? "bg-white/20 text-white" : "bg-[#FAFAF8] text-slate-600 dark:bg-white/10 dark:text-slate-300"
         }`}
        >
         {opt.badge}
@@ -156,8 +156,8 @@ export function PresetBar({
      onClick={() => onSelect(p.id)}
      className={`rounded-full border px-2.5 py-0.5 font-sans text-[11px] font-semibold transition ${
       activeId === p.id
-       ? "border-[#1C1C1E]/40 bg-[#1C1C1E]/15 text-[#1C1C1E] dark:border-[#74747B]/40 dark:bg-[#74747B]/20 dark:text-[#74747B]"
-       : "border-[#74747B]/30 bg-white text-[#1C1C1E]/75 hover:bg-white hover:text-[#1C1C1E] dark:border-white/15 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-[#FAFAF8]"
+       ? "border-[#1C1C1E]/40 bg-[#1C1C1E]/15 text-[#1C1C1E] dark:border-white/30 dark:bg-white/20 dark:text-white"
+       : "border-[#74747B]/30 bg-white text-[#1C1C1E]/75 hover:bg-[#FAFAF8] hover:text-[#1C1C1E] dark:border-white/15 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20 dark:hover:text-white"
      }`}
     >
      {p.label}
@@ -202,7 +202,7 @@ export function MetricCard({
   <div className="glass-tile px-3 py-2.5">
    <div className="flex items-center gap-1.5">
     {accent && <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: accent }} />}
-    <span className="truncate font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <span className="font-sans text-[10px] font-semibold uppercase leading-snug tracking-wider text-slate-500 dark:text-slate-400">
      {label}
     </span>
    </div>

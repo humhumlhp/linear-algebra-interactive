@@ -6,6 +6,7 @@ import {
   angleBetween,
   applyRowOp,
   areCoplanar,
+  blockMatrixInverse,
   cAbs,
   cAdd,
   cDot,
@@ -18,6 +19,7 @@ import {
   cofactorExpansion,
   cofactorMatrix,
   colSpaceBasis,
+  conditionNumberInf,
   coordinatesInBasis,
   cramerSolve,
   cross,
@@ -31,10 +33,12 @@ import {
   eigen3x3,
   elementaryMatrix,
   evalFourier,
+  evaluateEquivalenceStatements,
   fourierCoefficients,
   frobeniusDot,
   gaussJordanTrace,
   gramSchmidt,
+  identityMatrix,
   inverseRowOp,
   isLinearlyIndependent,
   isRegularStochastic,
@@ -43,6 +47,7 @@ import {
   leftNullSpaceBasis,
   markovSteadyState,
   markovTrajectory,
+  matApproxEqual,
   matInv,
   matMul,
   matPowDiag,
@@ -59,7 +64,9 @@ import {
   projection,
   qrDecomposition,
   rank,
+  rankViaSubmatrices,
   reflectAboutLine2D,
+  rotationScalingFactorization2x2,
   rowSpaceBasis,
   scalarTripleProduct,
   scale,
@@ -68,6 +75,8 @@ import {
   solveOdeDiagonalizable,
   sqrtLatex,
   sub,
+  submatrixDeterminants,
+  trace,
   transitionMatrix,
   transpose,
   triangleArea,
@@ -641,5 +650,148 @@ describe("Chapter 1 & 2 — row ops, elementary matrices, classifiers, cofactors
     expect(cr.solution![0]).toBeCloseTo(-10 / 11);
     expect(cr.solution![1]).toBeCloseTo(18 / 11);
     expect(cr.solution![2]).toBeCloseTo(38 / 11);
+  });
+});
+
+describe("Proofs, Practice & Technology Labs utilities", () => {
+  it("Lab T1: Schur-complement block inversion matches direct 4×4 Gauss–Jordan", () => {
+    const M = [
+      [2, 1, 0, 1],
+      [1, 3, 1, 0],
+      [0, 1, 4, 1],
+      [1, 0, 1, 2],
+    ];
+    const res = blockMatrixInverse(M);
+    expect(res.error).toBeNull();
+    expect(res.inverse).not.toBeNull();
+    expect(res.directInverse).not.toBeNull();
+    expect(res.maxDiff!).toBeLessThan(1e-9);
+    expect(matApproxEqual(matMul(M, res.inverse!), identityMatrix(4), 1e-8)).toBe(true);
+
+    // Singular top-left block A reports cleanly
+    const badA = [
+      [1, 2, 0, 1],
+      [2, 4, 1, 0],
+      [0, 1, 2, 0],
+      [1, 0, 0, 3],
+    ];
+    expect(blockMatrixInverse(badA).error).toMatch(/singular/i);
+  });
+
+  it("Lab T2: numerical conditioning blows up as ε → 0 and evaluates §2.3 T1 4×4 decimal det", () => {
+    const eps = 1e-6;
+    const A = [
+      [1, 1],
+      [1, 1 + eps],
+    ];
+    const cond = conditionNumberInf(A);
+    expect(cond.detA).toBeCloseTo(eps, 12);
+    expect(cond.kappaInf!).toBeGreaterThan(4e6);
+
+    const T1 = [
+      [4.2, -1.3, 1.1, 6.0],
+      [0.0, 0.0, -3.2, 3.4],
+      [4.5, 1.3, 0.0, 14.8],
+      [4.7, 1.0, 3.4, 2.3],
+    ];
+    expect(Math.abs(det(T1))).toBeGreaterThan(100);
+    expect(det(T1)).toBeCloseTo(cofactorExpansion(T1, "row", 1).determinant, 6);
+  });
+
+  it("Lab T3: submatrix determinant criterion verifies rank(A) = 3 on Anton §4.9 T1 4×5 matrix", () => {
+    const A = [
+      [3, -1, 3, 2, 5],
+      [5, -3, 2, 3, 4],
+      [1, -3, -5, 0, -7],
+      [7, -5, 1, 4, 1],
+    ];
+    const subRank = rankViaSubmatrices(A);
+    expect(subRank.rank).toBe(rank(A));
+    expect(subRank.rank).toBe(3);
+    // All 4×4 minors vanish, while at least one 3×3 minor is nonzero
+    expect(submatrixDeterminants(A, 4).every((c) => !c.nonzero)).toBe(true);
+    expect(submatrixDeterminants(A, 3).some((c) => c.nonzero)).toBe(true);
+  });
+
+  it("Lab T4: overdetermined 4×3 quadratic-fit normal equations produce orthogonal residual", () => {
+    const A = [
+      [1, 1, 1],
+      [4, 2, 1],
+      [9, 3, 1],
+      [16, 4, 1],
+    ];
+    const b = [1, 10, 9, 16];
+    const ls = leastSquares(A, b);
+    expect(ls.unique).toBe(true);
+    // Normal equations: A^T (b − A xHat) = 0
+    const residualOrth = matVec(transpose(A), ls.errorVec);
+    expect(vecApproxEqual(residualOrth, [0, 0, 0], 1e-8)).toBe(true);
+    // Exact check: A^T A xHat = A^T b
+    expect(vecApproxEqual(matVec(ls.normalA, ls.xHat), ls.normalB, 1e-8)).toBe(true);
+  });
+
+  it("Gram–Schmidt orthonormalization and Cramer's Rule behave accurately", () => {
+    const gs = gramSchmidt([
+      [1, 1, 0],
+      [1, 0, 1],
+      [0, 1, 1],
+    ]);
+    for (let i = 0; i < 3; i++) {
+      expect(norm(gs.orthonormal[i])).toBeCloseTo(1, 8);
+      for (let j = i + 1; j < 3; j++) {
+        expect(dot(gs.orthonormal[i], gs.orthonormal[j])).toBeCloseTo(0, 8);
+      }
+    }
+    const qr = qrDecomposition([
+      [1, 1, 0],
+      [1, 0, 1],
+      [0, 1, 1],
+    ]);
+    expect(qr).not.toBeNull();
+    expect(matApproxEqual(matMul(qr!.Q, qr!.R), [[1, 1, 0], [1, 0, 1], [0, 1, 1]], 1e-8)).toBe(true);
+
+    const cr = cramerSolve(
+      [
+        [2, 1, -1],
+        [-3, -1, 2],
+        [-2, 1, 2],
+      ],
+      [8, -11, -3],
+    );
+    expect(cr.invertible).toBe(true);
+    expect(vecApproxEqual(cr.solution!, [2, 3, -1], 1e-8)).toBe(true);
+  });
+
+  it("Global Equivalence Tracker lights up all-true for invertible and all-false for singular matrices", () => {
+    const invEval = evaluateEquivalenceStatements([
+      [2, 1, 0],
+      [1, 3, 1],
+      [0, 1, 2],
+    ]);
+    expect(invEval.allHold).toBe(true);
+    expect(invEval.items.every((it) => it.holds)).toBe(true);
+
+    const singEval = evaluateEquivalenceStatements([
+      [1, 2, 3],
+      [2, 4, 6],
+      [1, 1, 1],
+    ]);
+    expect(singEval.allHold).toBe(false);
+    expect(singEval.items.every((it) => !it.holds)).toBe(true);
+  });
+
+  it("Ch. 5 rotation-scaling factorization A = P C P⁻¹ reproduces A exactly", () => {
+    const A = [
+      [-2, -1],
+      [5, 2],
+    ];
+    const fac = rotationScalingFactorization2x2(A);
+    expect(fac.hasComplexEigenvalues).toBe(true);
+    expect(fac.P).not.toBeNull();
+    expect(fac.C).not.toBeNull();
+    expect(fac.Pinv).not.toBeNull();
+    expect(trace(A)).toBe(0);
+    const reconstructed = matMul(matMul(fac.P!, fac.C!), fac.Pinv!);
+    expect(matApproxEqual(reconstructed, A, 1e-8)).toBe(true);
   });
 });

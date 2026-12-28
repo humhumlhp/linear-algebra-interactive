@@ -1475,3 +1475,452 @@ export function sqrtLatex(nSquared: number, digits = 3): string {
   if (s.radicand === 0) return "0";
   return `${s.coef === 1 ? "" : s.coef}\\sqrt{${s.radicand}}`;
 }
+
+/* ------------------------------------------------------------------ */
+/* Proofs, Practice & Technology Lab utilities                         */
+/* ------------------------------------------------------------------ */
+
+export function matAdd(A: Matrix, B: Matrix): number[][] {
+  return A.map((r, i) => r.map((x, j) => x + B[i][j]));
+}
+
+export function matScale(k: number, A: Matrix): number[][] {
+  return A.map((r) =>
+    r.map((x) => {
+      const v = k * x;
+      return Math.abs(v) < 1e-12 ? 0 : v;
+    }),
+  );
+}
+
+export function trace(A: Matrix): number {
+  const n = Math.min(A.length, A[0]?.length ?? 0);
+  let s = 0;
+  for (let i = 0; i < n; i++) s += A[i][i];
+  return Math.abs(s) < 1e-12 ? 0 : s;
+}
+
+export function matApproxEqual(A: Matrix, B: Matrix, eps = 1e-6): boolean {
+  if (A.length !== B.length) return false;
+  for (let i = 0; i < A.length; i++) {
+    if (A[i].length !== B[i].length) return false;
+    for (let j = 0; j < A[i].length; j++) {
+      if (Math.abs(A[i][j] - B[i][j]) > eps) return false;
+    }
+  }
+  return true;
+}
+
+export function matMaxDiff(A: Matrix, B: Matrix): number {
+  let m = 0;
+  for (let i = 0; i < A.length; i++) {
+    for (let j = 0; j < A[i].length; j++) {
+      m = Math.max(m, Math.abs(A[i][j] - B[i][j]));
+    }
+  }
+  return m;
+}
+
+export function matLatex(A: Matrix, digits = 2): string {
+  const rows = A.map((r) => r.map((v) => fmt(v, digits)).join(" & ")).join(String.raw` \\ `);
+  return String.raw`\begin{bmatrix} ${rows} \end{bmatrix}`;
+}
+
+export function vecColLatex(v: Vec, digits = 2): string {
+  return String.raw`\begin{bmatrix} ${v.map((x) => fmt(x, digits)).join(String.raw` \\ `)} \end{bmatrix}`;
+}
+
+export interface BlockInverseResult {
+  readonly A: number[][];
+  readonly B: number[][];
+  readonly C: number[][];
+  readonly D: number[][];
+  readonly Ainv: number[][] | null;
+  readonly schur: number[][] | null;
+  readonly schurInv: number[][] | null;
+  readonly inverse: number[][] | null;
+  readonly directInverse: number[][] | null;
+  readonly maxDiff: number | null;
+  readonly error: string | null;
+}
+
+/**
+ * Partitioned block matrix inversion via Schur complement (Section 1.5 Technology Lab T1):
+ *   M = [[A, B], [C, D]],  S = D − C A⁻¹ B
+ *   M⁻¹ = [[A⁻¹ + A⁻¹ B S⁻¹ C A⁻¹, −A⁻¹ B S⁻¹], [−S⁻¹ C A⁻¹, S⁻¹]]
+ */
+export function blockMatrixInverse(M: Matrix): BlockInverseResult {
+  const n = M.length;
+  const p = Math.floor(n / 2);
+  const directInverse = matInv(M);
+
+  const sliceBlock = (r0: number, r1: number, c0: number, c1: number) =>
+    M.slice(r0, r1).map((row) => row.slice(c0, c1));
+
+  const A = sliceBlock(0, p, 0, p);
+  const B = sliceBlock(0, p, p, n);
+  const C = sliceBlock(p, n, 0, p);
+  const D = sliceBlock(p, n, p, n);
+
+  if (n < 2 || M.some((r) => r.length !== n)) {
+    return { A, B, C, D, Ainv: null, schur: null, schurInv: null, inverse: null, directInverse, maxDiff: null, error: "Matrix must be square of size at least 2×2." };
+  }
+
+  const Ainv = matInv(A);
+  if (!Ainv) {
+    return {
+      A,
+      B,
+      C,
+      D,
+      Ainv: null,
+      schur: null,
+      schurInv: null,
+      inverse: null,
+      directInverse,
+      maxDiff: null,
+      error: "Top-left block A is singular (det(A) = 0), so the Schur-complement block formula requires pivoting or a different partition.",
+    };
+  }
+
+  const CAinv = matMul(C, Ainv);
+  const AinvB = matMul(Ainv, B);
+  const schur = matSub(D, matMul(CAinv, B));
+  const schurInv = matInv(schur);
+  if (!schurInv) {
+    return {
+      A,
+      B,
+      C,
+      D,
+      Ainv,
+      schur,
+      schurInv: null,
+      inverse: null,
+      directInverse,
+      maxDiff: null,
+      error: "Schur complement S = D − C A⁻¹ B is singular, so the partitioned matrix M is not invertible.",
+    };
+  }
+
+  const topRight = matScale(-1, matMul(AinvB, schurInv));
+  const bottomLeft = matScale(-1, matMul(schurInv, CAinv));
+  const topLeft = matAdd(Ainv, matMul(AinvB, matMul(schurInv, CAinv)));
+  const bottomRight = schurInv;
+
+  const inverse: number[][] = [
+    ...topLeft.map((r, i) => [...r, ...topRight[i]]),
+    ...bottomLeft.map((r, i) => [...r, ...bottomRight[i]]),
+  ];
+
+  const maxDiff = directInverse ? matMaxDiff(inverse, directInverse) : null;
+  return { A, B, C, D, Ainv, schur, schurInv, inverse, directInverse, maxDiff, error: null };
+}
+
+function combinations(n: number, k: number): number[][] {
+  const out: number[][] = [];
+  const cur: number[] = [];
+  const rec = (start: number) => {
+    if (cur.length === k) {
+      out.push([...cur]);
+      return;
+    }
+    for (let i = start; i <= n - (k - cur.length); i++) {
+      cur.push(i);
+      rec(i + 1);
+      cur.pop();
+    }
+  };
+  rec(0);
+  return out;
+}
+
+export interface SubmatrixCheck {
+  readonly rows: readonly number[];
+  readonly cols: readonly number[];
+  readonly submatrix: number[][];
+  readonly determinant: number;
+  readonly nonzero: boolean;
+}
+
+/** Enumerate all k×k submatrices of A and compute their determinants (Ch. 4 §4.9 T1). */
+export function submatrixDeterminants(A: Matrix, k: number, eps = 1e-8): SubmatrixCheck[] {
+  const m = A.length;
+  const n = m > 0 ? A[0].length : 0;
+  if (k <= 0 || k > Math.min(m, n)) return [];
+  const rowCombos = combinations(m, k);
+  const colCombos = combinations(n, k);
+  const results: SubmatrixCheck[] = [];
+  for (const rows of rowCombos) {
+    for (const cols of colCombos) {
+      const submatrix = rows.map((r) => cols.map((c) => A[r][c]));
+      const determinant = det(submatrix);
+      results.push({ rows, cols, submatrix, determinant, nonzero: Math.abs(determinant) > eps });
+    }
+  }
+  return results;
+}
+
+/** Verify rank(A) via the determinant criterion: largest k with a nonzero k×k minor (Ch. 4 §4.9 T1). */
+export function rankViaSubmatrices(A: Matrix, eps = 1e-8): {
+  readonly rank: number;
+  readonly maxSquareSize: number;
+  readonly bySize: readonly { readonly k: number; readonly total: number; readonly nonzeroCount: number; readonly checks: SubmatrixCheck[] }[];
+} {
+  const m = A.length;
+  const n = m > 0 ? A[0].length : 0;
+  const maxSquareSize = Math.min(m, n);
+  const bySize: { k: number; total: number; nonzeroCount: number; checks: SubmatrixCheck[] }[] = [];
+  let computedRank = 0;
+  for (let k = maxSquareSize; k >= 1; k--) {
+    const checks = submatrixDeterminants(A, k, eps);
+    const nonzeroCount = checks.filter((c) => c.nonzero).length;
+    bySize.push({ k, total: checks.length, nonzeroCount, checks });
+    if (computedRank === 0 && nonzeroCount > 0) computedRank = k;
+  }
+  return { rank: computedRank, maxSquareSize, bySize };
+}
+
+/** Infinity-norm condition number κ_∞(A) = ||A||_∞ ||A⁻¹||_∞ (Section 2.3 Lab T2). */
+export function conditionNumberInf(A: Matrix): {
+  readonly detA: number;
+  readonly normInf: number;
+  readonly invNormInf: number | null;
+  readonly kappaInf: number | null;
+  readonly inverse: number[][] | null;
+} {
+  const normInf = Math.max(0, ...A.map((r) => r.reduce((acc, x) => acc + Math.abs(x), 0)));
+  const detA = det(A, 1e-15);
+  const inverse = matInv(A, 1e-15);
+  if (!inverse) {
+    return { detA, normInf, invNormInf: null, kappaInf: null, inverse: null };
+  }
+  const invNormInf = Math.max(0, ...inverse.map((r) => r.reduce((acc, x) => acc + Math.abs(x), 0)));
+  return { detA, normInf, invNormInf, kappaInf: normInf * invNormInf, inverse };
+}
+
+/**
+ * Real canonical rotation-scaling factorization A = P C P⁻¹ for a 2×2 real matrix
+ * with complex eigenvalues λ = a ± bi (Anton Theorems 5.3.7–5.3.8).
+ */
+export function rotationScalingFactorization2x2(A: Matrix): {
+  readonly hasComplexEigenvalues: boolean;
+  readonly a: number;
+  readonly b: number;
+  readonly scaleFactor: number;
+  readonly angleRad: number;
+  readonly angleDeg: number;
+  readonly C: number[][] | null;
+  readonly P: number[][] | null;
+  readonly Pinv: number[][] | null;
+  readonly rotation: number[][] | null;
+} {
+  const e = eigen2x2(A);
+  if (!e.isComplex || e.complexPairs.length < 2) {
+    return {
+      hasComplexEigenvalues: false,
+      a: 0,
+      b: 0,
+      scaleFactor: 0,
+      angleRad: 0,
+      angleDeg: 0,
+      C: null,
+      P: null,
+      Pinv: null,
+      rotation: null,
+    };
+  }
+  // Pick λ = a - bi (im < 0) so P = [Re(x) Im(x)] satisfies A P = P [[a, -b],[b, a]]
+  const negPair = e.complexPairs.find((p) => p.lambda.im < 0) ?? e.complexPairs[1];
+  const a = negPair.lambda.re;
+  const b = Math.abs(negPair.lambda.im);
+  const scaleFactor = Math.hypot(a, b);
+  const angleRad = Math.atan2(b, a);
+  const angleDeg = radToDeg(angleRad);
+  const u = negPair.vector.map((z) => z.re);
+  const v = negPair.vector.map((z) => z.im);
+  const P = [
+    [u[0], v[0]],
+    [u[1], v[1]],
+  ];
+  const Pinv = matInv(P);
+  const Cmat = [
+    [a, -b],
+    [b, a],
+  ];
+  const cosPhi = scaleFactor > EPS ? a / scaleFactor : 1;
+  const sinPhi = scaleFactor > EPS ? b / scaleFactor : 0;
+  const rotation = [
+    [cosPhi, -sinPhi],
+    [sinPhi, cosPhi],
+  ];
+  return {
+    hasComplexEigenvalues: true,
+    a,
+    b,
+    scaleFactor,
+    angleRad,
+    angleDeg,
+    C: Cmat,
+    P,
+    Pinv,
+    rotation,
+  };
+}
+
+export interface EquivalenceCheckItem {
+  readonly id: string;
+  readonly theorem: string;
+  readonly chapter: number;
+  readonly letter: string;
+  readonly statement: string;
+  readonly holds: boolean;
+  readonly witness: string;
+}
+
+export interface EquivalenceEvaluation {
+  readonly n: number;
+  readonly allHold: boolean;
+  readonly detA: number;
+  readonly rankA: number;
+  readonly nullityA: number;
+  readonly detAtA: number;
+  readonly rrefA: number[][];
+  readonly elemStepCount: number;
+  readonly items: readonly EquivalenceCheckItem[];
+}
+
+/**
+ * Evaluate the full Anton 12th ed. Equivalent Statements chain
+ * (Theorems 1.5.3 → 1.6.4 → 2.3.8 → 4.9.8 → 5.1.5 → 6.4.5) on any square n×n matrix A.
+ */
+export function evaluateEquivalenceStatements(A: Matrix): EquivalenceEvaluation {
+  const n = A.length;
+  const inv = matInv(A);
+  const isInvertible = inv !== null;
+  const { R: rrefA, pivots } = rref(A);
+  const rankA = pivots.length;
+  const nullBasis = nullSpaceBasis(A);
+  const nullityA = nullBasis.length;
+  const detA = det(A);
+  const AtA = matMul(transpose(A), A);
+  const detAtA = det(AtA);
+  const atAInv = matInv(AtA) !== null;
+  const rrefIsI = matApproxEqual(rrefA, identityMatrix(n), 1e-7);
+  const elemStepCount = gaussJordanTrace(A).length;
+  const zeroNotEigenvalue = Math.abs(det(lambdaIMinusA(0, A))) > 1e-9;
+
+  const items: EquivalenceCheckItem[] = [
+    {
+      id: "eq-153-a",
+      theorem: "Theorem 1.5.3",
+      chapter: 1,
+      letter: "(a)",
+      statement: "$A$ is invertible ($A^{-1}$ exists).",
+      holds: isInvertible,
+      witness: isInvertible ? "Gauss–Jordan produced $A^{-1}$" : "No inverse exists",
+    },
+    {
+      id: "eq-153-b",
+      theorem: "Theorem 1.5.3",
+      chapter: 1,
+      letter: "(b)",
+      statement: "$A\\mathbf{x} = \\mathbf{0}$ has only the trivial solution $\\mathbf{x} = \\mathbf{0}$.",
+      holds: nullityA === 0,
+      witness: nullityA === 0 ? "Only $\\mathbf{x}=\\mathbf{0}$" : `${nullityA} free parameter(s) in $\\operatorname{null}(A)$`,
+    },
+    {
+      id: "eq-153-c",
+      theorem: "Theorem 1.5.3",
+      chapter: 1,
+      letter: "(c)",
+      statement: "The reduced row echelon form of $A$ is $I_n$.",
+      holds: rrefIsI,
+      witness: rrefIsI ? `$\\operatorname{RREF}(A) = I_${n}$` : `Has ${n - rankA} zero row(s)`,
+    },
+    {
+      id: "eq-153-d",
+      theorem: "Theorem 1.5.3",
+      chapter: 1,
+      letter: "(d)",
+      statement: "$A$ is expressible as a product of elementary matrices.",
+      holds: rrefIsI,
+      witness: rrefIsI ? `Factorable via ${elemStepCount} elementary op(s)` : "Cannot reduce to $I_n$",
+    },
+    {
+      id: "eq-164-ef",
+      theorem: "Theorem 1.6.4",
+      chapter: 1,
+      letter: "(e)–(f)",
+      statement: "$A\\mathbf{x} = \\mathbf{b}$ is consistent and has a unique solution for every $\\mathbf{b} \\in \\mathbb{R}^n$.",
+      holds: isInvertible,
+      witness: isInvertible ? "Unique $\\mathbf{x} = A^{-1}\\mathbf{b}$" : "Inconsistent for $\\mathbf{b} \\notin \\operatorname{col}(A)$",
+    },
+    {
+      id: "eq-238-g",
+      theorem: "Theorem 2.3.8",
+      chapter: 2,
+      letter: "(g)",
+      statement: "$\\det(A) \\neq 0$.",
+      holds: Math.abs(detA) > 1e-9,
+      witness: `$\\det(A) = ${fmt(detA, 3)}$`,
+    },
+    {
+      id: "eq-498-hi",
+      theorem: "Theorem 4.9.8",
+      chapter: 4,
+      letter: "(h)–(m)",
+      statement: "The column vectors (and row vectors) of $A$ are linearly independent, span $\\mathbb{R}^n$, and form a basis for $\\mathbb{R}^n$.",
+      holds: rankA === n,
+      witness: `${rankA} independent column(s) of ${n}`,
+    },
+    {
+      id: "eq-498-no",
+      theorem: "Theorem 4.9.8",
+      chapter: 4,
+      letter: "(n)–(o)",
+      statement: "$\\operatorname{rank}(A) = n$ and $\\operatorname{nullity}(A) = 0$.",
+      holds: rankA === n && nullityA === 0,
+      witness: `$\\operatorname{rank}=${rankA},\\ \\operatorname{nullity}=${nullityA}$`,
+    },
+    {
+      id: "eq-498-pq",
+      theorem: "Theorem 4.9.8",
+      chapter: 4,
+      letter: "(p)–(q)",
+      statement: "$\\operatorname{null}(A)^\\perp = \\mathbb{R}^n$ and $\\operatorname{row}(A)^\\perp = \\{\\mathbf{0}\\}$.",
+      holds: nullityA === 0,
+      witness: nullityA === 0 ? "$\\dim(\\operatorname{row}(A)^\\perp) = 0$" : `$\\dim(\\operatorname{row}(A)^\\perp) = ${nullityA}$`,
+    },
+    {
+      id: "eq-515-r",
+      theorem: "Theorem 5.1.5",
+      chapter: 5,
+      letter: "(r)",
+      statement: "$\\lambda = 0$ is **not** an eigenvalue of $A$.",
+      holds: zeroNotEigenvalue,
+      witness: zeroNotEigenvalue ? "$\\det(0I - A) \\neq 0$" : "$\\lambda = 0$ is an eigenvalue ($A\\mathbf{v}=\\mathbf{0}$)",
+    },
+    {
+      id: "eq-645-s",
+      theorem: "Theorem 6.4.5",
+      chapter: 6,
+      letter: "(s)",
+      statement: "$A^T A$ is invertible, and $A\\mathbf{x}=\\mathbf{b}$ has a unique least-squares solution for every $\\mathbf{b}$.",
+      holds: atAInv,
+      witness: `$\\det(A^TA) = ${fmt(detAtA, 3)}$`,
+    },
+  ];
+
+  return {
+    n,
+    allHold: items.every((it) => it.holds),
+    detA,
+    rankA,
+    nullityA,
+    detAtA,
+    rrefA,
+    elemStepCount,
+    items,
+  };
+}

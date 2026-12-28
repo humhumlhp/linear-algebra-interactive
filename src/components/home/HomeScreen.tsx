@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EquivalenceTracker } from "@/components/EquivalenceTracker";
 import { FormulaDrawer } from "@/components/ui/FormulaDrawer";
 import {
   CHAPTERS_META,
@@ -27,6 +28,7 @@ export function HomeScreen({
 }) {
   const theme = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [equivOpen, setEquivOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
   const summary = computeOverallProgress(savedProgress);
@@ -56,6 +58,16 @@ export function HomeScreen({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setEquivOpen(true)}
+              title="Open Global Equivalence Theorem Tracker"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 font-sans text-xs font-semibold text-emerald-800 transition hover:bg-emerald-500/20 dark:border-emerald-400/35 dark:text-emerald-300"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span>Equivalence</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -306,6 +318,8 @@ export function HomeScreen({
         activeChapter={resumeChapterId}
         activeSection={resumeSection}
       />
+
+      <EquivalenceTracker open={equivOpen} onClose={() => setEquivOpen(false)} />
     </div>
   );
 }
