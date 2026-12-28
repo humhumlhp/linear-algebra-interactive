@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   C,
   add,
+  adjoint,
   angleBetween,
+  applyRowOp,
   areCoplanar,
   cAbs,
   cAdd,
@@ -10,9 +12,14 @@ import {
   cMul,
   cNorm,
   charPolyCoeffs,
+  checkRrefRules,
   classifyAngle,
+  classifyMatrix,
+  cofactorExpansion,
+  cofactorMatrix,
   colSpaceBasis,
   coordinatesInBasis,
+  cramerSolve,
   cross,
   det,
   det3,
@@ -22,10 +29,13 @@ import {
   dot,
   eigen2x2,
   eigen3x3,
+  elementaryMatrix,
   evalFourier,
   fourierCoefficients,
   frobeniusDot,
+  gaussJordanTrace,
   gramSchmidt,
+  inverseRowOp,
   isLinearlyIndependent,
   isRegularStochastic,
   lagrangeIdentity,
@@ -526,5 +536,110 @@ describe("Chapter 5 — eigenvalues, diagonalization, complex spaces, ODEs & Mar
       [1, 0],
     ];
     expect(isRegularStochastic(periodic)).toBe(false);
+  });
+});
+
+describe("Chapter 1 & 2 — row ops, elementary matrices, classifiers, cofactors, adjoint & Cramer", () => {
+  it("applies elementary row operations and verifies EA = op(A) and E^{-1}E = I (§1.5)", () => {
+    const A = [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 10],
+    ];
+    const op = { type: "add", target: 1, source: 0, k: -4 } as const;
+    const E = elementaryMatrix(3, op);
+    const Einv = elementaryMatrix(3, inverseRowOp(op));
+    expect(matMul(E, A)).toEqual(applyRowOp(A, op));
+    expect(matMul(Einv, E)).toEqual([
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ]);
+  });
+
+  it("checks RREF rules and records Gauss–Jordan trace (§1.2)", () => {
+    const M = [
+      [1, 0, 0, 3],
+      [0, 1, 0, -1],
+      [0, 0, 1, 5],
+    ];
+    const chk = checkRrefRules(M, 3);
+    expect(chk.isRref).toBe(true);
+    expect(chk.pivotPositions).toEqual([
+      [0, 0],
+      [1, 1],
+      [2, 2],
+    ]);
+    const trace = gaussJordanTrace(
+      [
+        [0, 1, 5],
+        [3, -6, 9],
+        [2, 6, 1],
+      ],
+      3,
+    );
+    expect(trace.length).toBeGreaterThan(0);
+    // Final detFactorFromOriginal * det(I) = det(A) = 165 (§2.2 Ex. 3)
+    expect(trace[trace.length - 1].detFactorFromOriginal).toBeCloseTo(165);
+  });
+
+  it("classifies diagonal, triangular & symmetric matrices (§1.7)", () => {
+    expect(classifyMatrix([[2, 0], [0, 5]]).isDiagonal).toBe(true);
+    expect(classifyMatrix([[1, 2], [0, 3]]).isUpperTriangular).toBe(true);
+    expect(classifyMatrix([[1, 4], [4, 2]]).isSymmetric).toBe(true);
+    // AA^T is always symmetric
+    const A = [
+      [1, 2, -1],
+      [0, 3, 4],
+    ];
+    expect(classifyMatrix(matMul(A, transpose(A))).isSymmetric).toBe(true);
+  });
+
+  it("computes cofactor expansion along any row or column (§2.1 & §2.2 Ex. 3–4)", () => {
+    const A = [
+      [0, 1, 5],
+      [3, -6, 9],
+      [2, 6, 1],
+    ];
+    expect(cofactorExpansion(A, "row", 0).determinant).toBeCloseTo(165);
+    expect(cofactorExpansion(A, "col", 1).determinant).toBeCloseTo(165);
+
+    const B4 = [
+      [1, 0, 0, 3],
+      [2, 7, 0, 6],
+      [0, 6, 3, 0],
+      [7, 3, 1, -5],
+    ];
+    expect(det(B4)).toBeCloseTo(-546);
+  });
+
+  it("computes adjoint inverse (§2.3 Ex. 6–7) and Cramer's Rule (§2.3 Ex. 8)", () => {
+    const A = [
+      [3, 2, -1],
+      [1, 6, 3],
+      [2, -4, 0],
+    ];
+    expect(det(A)).toBeCloseTo(64);
+    const C = cofactorMatrix(A);
+    expect(C[0][0]).toBeCloseTo(12);
+    expect(C[0][2]).toBeCloseTo(-16);
+    const adj = adjoint(A);
+    const prod = matMul(A, adj);
+    expect(prod[0][0]).toBeCloseTo(64);
+    expect(prod[1][1]).toBeCloseTo(64);
+    expect(prod[0][1]).toBeCloseTo(0);
+
+    const cr = cramerSolve(
+      [
+        [1, 0, 2],
+        [-3, 4, 6],
+        [-1, -2, 3],
+      ],
+      [6, 30, 8],
+    );
+    expect(cr.detA).toBeCloseTo(44);
+    expect(cr.solution![0]).toBeCloseTo(-10 / 11);
+    expect(cr.solution![1]).toBeCloseTo(18 / 11);
+    expect(cr.solution![2]).toBeCloseTo(38 / 11);
   });
 });

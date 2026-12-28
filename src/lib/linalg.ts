@@ -1122,6 +1122,304 @@ export function markovSteadyState(P: Matrix): number[] | null {
 }
 
 /* ------------------------------------------------------------------ */
+/* Chapter 1 & 2 — Row Ops, Elementary Matrices, Cofactors & Cramer    */
+/* ------------------------------------------------------------------ */
+
+export type RowOp =
+  | { readonly type: "swap"; readonly i: number; readonly j: number }
+  | { readonly type: "scale"; readonly i: number; readonly k: number }
+  | { readonly type: "add"; readonly target: number; readonly source: number; readonly k: number };
+
+export function formatRowOp(op: RowOp): string {
+  if (op.type === "swap") return `R${op.i + 1} ↔ R${op.j + 1}`;
+  if (op.type === "scale") return `${fmt(op.k, 2)}·R${op.i + 1} → R${op.i + 1}`;
+  const sign = op.k >= 0 ? "+" : "−";
+  return `R${op.target + 1} ${sign} ${fmt(Math.abs(op.k), 2)}·R${op.source + 1} → R${op.target + 1}`;
+}
+
+export function inverseRowOp(op: RowOp): RowOp {
+  if (op.type === "swap") return op;
+  if (op.type === "scale") return { type: "scale", i: op.i, k: Math.abs(op.k) < EPS ? 1 : 1 / op.k };
+  return { type: "add", target: op.target, source: op.source, k: -op.k };
+}
+
+export function applyRowOp(M: Matrix, op: RowOp): number[][] {
+  const out = M.map((r) => [...r]);
+  if (op.type === "swap") {
+    [out[op.i], out[op.j]] = [out[op.j], out[op.i]];
+  } else if (op.type === "scale") {
+    out[op.i] = out[op.i].map((x) => {
+      const v = x * op.k;
+      return Math.abs(v) < 1e-11 ? 0 : v;
+    });
+  } else {
+    out[op.target] = out[op.target].map((x, col) => {
+      const v = x + op.k * out[op.source][col];
+      return Math.abs(v) < 1e-11 ? 0 : v;
+    });
+  }
+  return out;
+}
+
+/** Generate the n×n elementary matrix E corresponding to a single row operation (§1.5). */
+export function elementaryMatrix(n: number, op: RowOp): number[][] {
+  return applyRowOp(identityMatrix(n), op);
+}
+
+/** Factor multiplied into det(A) when applying `op`: det(E A) = mult * det(A). */
+export function rowOpDetMultiplier(op: RowOp): number {
+  if (op.type === "swap") return -1;
+  if (op.type === "scale") return op.k;
+  return 1;
+}
+
+export interface RrefCheckResult {
+  readonly leadingOnes: boolean;
+  readonly zeroRowsBottom: boolean;
+  readonly staircase: boolean;
+  readonly zerosAboveAndBelow: boolean;
+  readonly isRef: boolean;
+  readonly isRref: boolean;
+  readonly pivotPositions: readonly [number, number][];
+}
+
+/** Check all 4 RREF rules on a matrix (or augmented matrix up to `coeffCols` columns). */
+export function checkRrefRules(M: Matrix, coeffCols?: number): RrefCheckResult {
+  const m = M.length;
+  const n = m > 0 ? (coeffCols ?? M[0].length) : 0;
+  let leadingOnes = true;
+  let zeroRowsBottom = true;
+  let staircase = true;
+  let zerosAboveAndBelow = true;
+  let seenZeroRow = false;
+  let lastPivotCol = -1;
+  const pivotPositions: [number, number][] = [];
+
+  for (let i = 0; i < m; i++) {
+    let leadCol = -1;
+    for (let j = 0; j < n; j++) {
+      if (Math.abs(M[i][j]) > 1e-7) {
+        leadCol = j;
+        break;
+      }
+    }
+    if (leadCol === -1) {
+      seenZeroRow = true;
+      continue;
+    }
+    if (seenZeroRow) zeroRowsBottom = false;
+    if (Math.abs(M[i][leadCol] - 1) > 1e-6) leadingOnes = false;
+    if (leadCol <= lastPivotCol) staircase = false;
+    lastPivotCol = leadCol;
+    pivotPositions.push([i, leadCol]);
+
+    for (let r = 0; r < m; r++) {
+      if (r !== i && Math.abs(M[r][leadCol]) > 1e-7) {
+        zerosAboveAndBelow = false;
+      }
+    }
+  }
+
+  const isRef = leadingOnes && zeroRowsBottom && staircase;
+  const isRref = isRef && zerosAboveAndBelow;
+  return { leadingOnes, zeroRowsBottom, staircase, zerosAboveAndBelow, isRef, isRref, pivotPositions };
+}
+
+export interface EliminationStep {
+  readonly op: RowOp;
+  readonly label: string;
+  readonly matrix: number[][];
+  readonly elementary: number[][];
+  /** det(A) = runningFactor * det(currentMatrix) for square matrices. */
+  readonly detFactorFromOriginal: number;
+}
+
+/**
+ * Step-by-step Gauss–Jordan elimination tracker (§1.2, §1.5, §2.2).
+ * `maxPivotCols` limits pivot search (e.g. n for augmented [A | b] or [A | I]).
+ */
+export function gaussJordanTrace(M: Matrix, maxPivotCols?: number): EliminationStep[] {
+  const m = M.length;
+  const n = m > 0 ? M[0].length : 0;
+  const limit = maxPivotCols ?? n;
+  let cur = M.map((r) => [...r]);
+  const steps: EliminationStep[] = [];
+  let detFactor = 1;
+  let row = 0;
+
+  const pushOp = (op: RowOp) => {
+    cur = applyRowOp(cur, op);
+    const mult = rowOpDetMultiplier(op);
+    // Since det(cur) = mult * det(prev), det(orig) = (1 / prod(mult)) * det(cur)
+    detFactor /= mult;
+    steps.push({
+      op,
+      label: formatRowOp(op),
+      matrix: cur.map((r) => [...r]),
+      elementary: elementaryMatrix(m, op),
+      detFactorFromOriginal: detFactor,
+    });
+  };
+
+  for (let col = 0; col < limit && row < m; col++) {
+    let best = row;
+    for (let i = row + 1; i < m; i++) {
+      if (Math.abs(cur[i][col]) > Math.abs(cur[best][col])) best = i;
+    }
+    if (Math.abs(cur[best][col]) <= 1e-9) continue;
+    if (best !== row) {
+      pushOp({ type: "swap", i: row, j: best });
+    }
+    const piv = cur[row][col];
+    if (Math.abs(piv - 1) > 1e-9) {
+      pushOp({ type: "scale", i: row, k: 1 / piv });
+    }
+    for (let i = 0; i < m; i++) {
+      if (i === row) continue;
+      const f = cur[i][col];
+      if (Math.abs(f) > 1e-9) {
+        pushOp({ type: "add", target: i, source: row, k: -f });
+      }
+    }
+    row++;
+  }
+  return steps;
+}
+
+/** Classify a square matrix as diagonal, upper/lower triangular, symmetric, or skew-symmetric (§1.7). */
+export function classifyMatrix(A: Matrix, eps = 1e-7): {
+  readonly isSquare: boolean;
+  readonly isDiagonal: boolean;
+  readonly isUpperTriangular: boolean;
+  readonly isLowerTriangular: boolean;
+  readonly isTriangular: boolean;
+  readonly isSymmetric: boolean;
+  readonly isSkewSymmetric: boolean;
+} {
+  const m = A.length;
+  const n = m > 0 ? A[0].length : 0;
+  const isSquare = m === n && m > 0;
+  if (!isSquare) {
+    return {
+      isSquare: false,
+      isDiagonal: false,
+      isUpperTriangular: false,
+      isLowerTriangular: false,
+      isTriangular: false,
+      isSymmetric: false,
+      isSkewSymmetric: false,
+    };
+  }
+  let upper = true;
+  let lower = true;
+  let sym = true;
+  let skew = true;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (i > j && Math.abs(A[i][j]) > eps) upper = false;
+      if (i < j && Math.abs(A[i][j]) > eps) lower = false;
+      if (Math.abs(A[i][j] - A[j][i]) > eps) sym = false;
+      if (Math.abs(A[i][j] + A[j][i]) > eps) skew = false;
+    }
+  }
+  return {
+    isSquare: true,
+    isDiagonal: upper && lower,
+    isUpperTriangular: upper,
+    isLowerTriangular: lower,
+    isTriangular: upper || lower,
+    isSymmetric: sym,
+    isSkewSymmetric: skew,
+  };
+}
+
+/** Submatrix obtained by deleting `delRow` and `delCol` (§2.1). */
+export function minorMatrix(A: Matrix, delRow: number, delCol: number): number[][] {
+  return A.filter((_, i) => i !== delRow).map((r) => r.filter((__, j) => j !== delCol));
+}
+
+export function minorVal(A: Matrix, row: number, col: number): number {
+  return det(minorMatrix(A, row, col));
+}
+
+export function cofactorVal(A: Matrix, row: number, col: number): number {
+  const sign = (row + col) % 2 === 0 ? 1 : -1;
+  const v = sign * minorVal(A, row, col);
+  return Math.abs(v) < 1e-11 ? 0 : v;
+}
+
+export interface CofactorTerm {
+  readonly i: number;
+  readonly j: number;
+  readonly entry: number;
+  readonly sign: 1 | -1;
+  readonly minor: number;
+  readonly cofactor: number;
+  readonly product: number;
+  readonly submatrix: number[][];
+}
+
+/** Cofactor expansion along a chosen row or column (§2.1 Theorem 2.1.1). */
+export function cofactorExpansion(
+  A: Matrix,
+  kind: "row" | "col",
+  index: number,
+): { terms: CofactorTerm[]; determinant: number } {
+  const n = A.length;
+  const terms: CofactorTerm[] = [];
+  let total = 0;
+  for (let k = 0; k < n; k++) {
+    const i = kind === "row" ? index : k;
+    const j = kind === "row" ? k : index;
+    const entry = A[i][j];
+    const sign: 1 | -1 = (i + j) % 2 === 0 ? 1 : -1;
+    const submatrix = minorMatrix(A, i, j);
+    const minor = det(submatrix);
+    const cofactor = sign * minor;
+    const product = entry * cofactor;
+    total += product;
+    terms.push({ i, j, entry, sign, minor, cofactor, product, submatrix });
+  }
+  return { terms, determinant: Math.abs(total) < 1e-10 ? 0 : total };
+}
+
+export function cofactorMatrix(A: Matrix): number[][] {
+  const n = A.length;
+  return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => cofactorVal(A, i, j)));
+}
+
+/** Classical adjoint adj(A) = C^T (§2.3). */
+export function adjoint(A: Matrix): number[][] {
+  return transpose(cofactorMatrix(A));
+}
+
+/** Replace column `colIndex` of A with vector b (for Cramer's Rule A_j). */
+export function cramerReplaceCol(A: Matrix, colIndex: number, b: Vec): number[][] {
+  return A.map((r, i) => r.map((x, j) => (j === colIndex ? b[i] : x)));
+}
+
+/** Solve A x = b via Cramer's Rule x_j = det(A_j) / det(A) (§2.3 Theorem 2.3.8). */
+export function cramerSolve(
+  A: Matrix,
+  b: Vec,
+): {
+  readonly detA: number;
+  readonly invertible: boolean;
+  readonly matricesAj: number[][][];
+  readonly detAj: number[];
+  readonly solution: number[] | null;
+} {
+  const n = A.length;
+  const detA = det(A);
+  const matricesAj = Array.from({ length: n }, (_, j) => cramerReplaceCol(A, j, b));
+  const detAj = matricesAj.map((Aj) => det(Aj));
+  if (Math.abs(detA) <= 1e-9) {
+    return { detA: 0, invertible: false, matricesAj, detAj, solution: null };
+  }
+  return { detA, invertible: true, matricesAj, detAj, solution: detAj.map((dj) => dj / detA) };
+}
+
+/* ------------------------------------------------------------------ */
 /* Helpers                                                               */
 /* ------------------------------------------------------------------ */
 

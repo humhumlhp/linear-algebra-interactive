@@ -2,12 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { clearProgress, loadProgress, saveProgress } from "@/lib/progress";
+import type { Section1Id } from "@/data/chapter1";
+import type { Section2Id } from "@/data/chapter2";
 import type { SectionId } from "@/data/chapter3";
 import type { Section4Id } from "@/data/chapter4";
 import type { Section5Id } from "@/data/chapter5";
 import type { Section6Id } from "@/data/chapter6";
 import { LectureShell } from "@/components/ui/LectureShell";
 import type { ChapterId } from "@/components/ui/FormulaDrawer";
+import { useSection11 } from "@/components/sections/ch1/Section11";
+import { useSection13 } from "@/components/sections/ch1/Section13";
+import { useSection15 } from "@/components/sections/ch1/Section15";
+import { useSection17 } from "@/components/sections/ch1/Section17";
+import { useSection18 } from "@/components/sections/ch1/Section18";
+import { useSection21 } from "@/components/sections/ch2/Section21";
+import { useSection22 } from "@/components/sections/ch2/Section22";
+import { useSection23 } from "@/components/sections/ch2/Section23";
 import { useSection31 } from "@/components/sections/Section31";
 import { useSection32 } from "@/components/sections/Section32";
 import { useSection33 } from "@/components/sections/Section33";
@@ -34,7 +44,7 @@ import { useSection64 } from "@/components/sections/Section64";
 import { useSection65 } from "@/components/sections/Section65";
 import { useSection66 } from "@/components/sections/Section66";
 
-type AnySectionId = SectionId | Section4Id | Section5Id | Section6Id;
+type AnySectionId = Section1Id | Section2Id | SectionId | Section4Id | Section5Id | Section6Id;
 
 interface ViewProps {
   sidebarOpen: boolean;
@@ -74,6 +84,14 @@ function makeView(
 }
 
 const VIEWS: Record<AnySectionId, React.ComponentType<ViewProps>> = {
+  "1.1": makeView("1", "1.1", useSection11),
+  "1.3": makeView("1", "1.3", useSection13),
+  "1.5": makeView("1", "1.5", useSection15),
+  "1.7": makeView("1", "1.7", useSection17),
+  "1.8": makeView("1", "1.8", useSection18),
+  "2.1": makeView("2", "2.1", useSection21),
+  "2.2": makeView("2", "2.2", useSection22),
+  "2.3": makeView("2", "2.3", useSection23),
   "3.1": makeView("3", "3.1", useSection31),
   "3.2": makeView("3", "3.2", useSection32),
   "3.3": makeView("3", "3.3", useSection33),

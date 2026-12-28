@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SECTIONS_CH1 } from "@/data/chapter1";
+import { SECTIONS_CH2 } from "@/data/chapter2";
 import { SECTIONS } from "@/data/chapter3";
 import { SECTIONS_CH4 } from "@/data/chapter4";
 import { SECTIONS_CH5 } from "@/data/chapter5";
@@ -35,21 +37,29 @@ export function LectureShell({
  const theme = useTheme();
 
  const sections =
-  activeChapter === "3"
-   ? SECTIONS
-   : activeChapter === "4"
-    ? SECTIONS_CH4
-    : activeChapter === "5"
-     ? SECTIONS_CH5
-     : SECTIONS_CH6;
+  activeChapter === "1"
+   ? SECTIONS_CH1
+   : activeChapter === "2"
+    ? SECTIONS_CH2
+    : activeChapter === "3"
+     ? SECTIONS
+     : activeChapter === "4"
+      ? SECTIONS_CH4
+      : activeChapter === "5"
+       ? SECTIONS_CH5
+       : SECTIONS_CH6;
  const chapterTitle =
-  activeChapter === "3"
-   ? "Euclidean Vector Spaces"
-   : activeChapter === "4"
-    ? "General Vector Spaces"
-    : activeChapter === "5"
-     ? "Eigenvalues and Eigenvectors"
-     : "Inner Product Spaces";
+  activeChapter === "1"
+   ? "Linear Systems & Matrices"
+   : activeChapter === "2"
+    ? "Determinants"
+    : activeChapter === "3"
+     ? "Euclidean Vector Spaces"
+     : activeChapter === "4"
+      ? "General Vector Spaces"
+      : activeChapter === "5"
+       ? "Eigenvalues and Eigenvectors"
+       : "Inner Product Spaces";
  const currentIdx = Math.max(0, sections.findIndex((s) => s.id === activeSection));
  const current = sections[currentIdx] ?? sections[0];
   // Per-chapter progress: average of each section's max scroll completion (0..1), totaling 100% per chapter.
@@ -257,7 +267,7 @@ export function LectureShell({
 
       {/* Chapter 3 / Chapter 4 Glass Pill Switcher */}
       <div className="flex shrink-0 items-center rounded-xl border border-[#E7E7E9] bg-[#FAFAF8] p-0.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
-       {(["3", "4", "5", "6"] as const).map((ch) => (
+       {(["1", "2", "3", "4", "5", "6"] as const).map((ch) => (
         <button
          key={ch}
          type="button"
