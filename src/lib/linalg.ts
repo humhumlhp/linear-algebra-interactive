@@ -1,0 +1,687 @@
+/**
+ * Strictly-typed linear algebra utilities for Chapter 3 (Euclidean Vector Spaces).
+ *
+ * Vectors are represented as readonly numeric tuples / arrays so that the same
+ * functions work in R^2, R^3 and general R^n. Functions that only make sense in a
+ * particular dimension (cross product, 2D reflections, ...) use fixed-size tuples.
+ */
+
+export type Vec = readonly number[];
+export type Vec2 = readonly [number, number];
+export type Vec3 = readonly [number, number, number];
+export type Mat3 = readonly [Vec3, Vec3, Vec3];
+export type Matrix = readonly (readonly number[])[];
+
+/** Default tolerance used for floating point comparisons. */
+export const EPS = 1e-9;
+
+export class DimensionError extends Error {
+  constructor(op: string, a: number, b: number) {
+    super(`${op}: dimension mismatch (${a} vs ${b})`);
+    this.name = "DimensionError";
+  }
+}
+
+function assertSameDim(op: string, u: Vec, v: Vec): void {
+  if (u.length !== v.length) throw new DimensionError(op, u.length, v.length);
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 3.1 — vector arithmetic                                     */
+/* ------------------------------------------------------------------ */
+
+export function add<T extends Vec>(u: T, v: T): T;
+export function add(u: Vec, v: Vec): Vec {
+  assertSameDim("add", u, v);
+  return u.map((x, i) => x + v[i]);
+}
+
+export function sub<T extends Vec>(u: T, v: T): T;
+export function sub(u: Vec, v: Vec): Vec {
+  assertSameDim("sub", u, v);
+  return u.map((x, i) => x - v[i]);
+}
+
+export function scale<T extends Vec>(k: number, v: T): T;
+export function scale(k: number, v: Vec): Vec {
+  return v.map((x) => k * x);
+}
+
+export function negate<T extends Vec>(v: T): T {
+  return scale(-1, v);
+}
+
+export function zero(n: number): number[] {
+  return Array.from({ length: n }, () => 0);
+}
+
+/** Linear combination c1 v1 + c2 v2 + ... */
+export function linearCombination(coeffs: readonly number[], vectors: readonly Vec[]): number[] {
+  if (coeffs.length !== vectors.length) throw new DimensionError("linearCombination", coeffs.length, vectors.length);
+  if (vectors.length === 0) return [];
+  const n = vectors[0].length;
+  const out = zero(n);
+  vectors.forEach((v, j) => {
+    if (v.length !== n) throw new DimensionError("linearCombination", n, v.length);
+    for (let i = 0; i < n; i++) out[i] += coeffs[j] * v[i];
+  });
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 3.2 — norm, dot product, distance, angle                    */
+/* ------------------------------------------------------------------ */
+
+export function dot(u: Vec, v: Vec): number {
+  assertSameDim("dot", u, v);
+  let s = 0;
+  for (let i = 0; i < u.length; i++) s += u[i] * v[i];
+  return s;
+}
+
+export function normSquared(v: Vec): number {
+  return dot(v, v);
+}
+
+export function norm(v: Vec): number {
+  return Math.sqrt(normSquared(v));
+}
+
+/** d(u, v) = ||u − v|| */
+export function distance(u: Vec, v: Vec): number {
+  return norm(sub(u, v));
+}
+
+/** Unit vector in the direction of v (normalization). Throws for the zero vector. */
+export function normalize<T extends Vec>(v: T): T {
+  const n = norm(v);
+  if (n < EPS) throw new Error("normalize: cannot normalize the zero vector");
+  return scale(1 / n, v);
+}
+
+/** Angle θ ∈ [0, π] between nonzero u and v. Returns NaN if either vector is zero. */
+export function angleBetween(u: Vec, v: Vec): number {
+  const nu = norm(u);
+  const nv = norm(v);
+  if (nu < EPS || nv < EPS) return Number.NaN;
+  const c = clamp(dot(u, v) / (nu * nv), -1, 1);
+  return Math.acos(c);
+}
+
+export type AngleClass = "acute" | "obtuse" | "orthogonal" | "undefined";
+
+/** Classify the angle via the sign of u · v (Section 3.2). */
+export function classifyAngle(u: Vec, v: Vec, eps = 1e-6): AngleClass {
+  if (norm(u) < EPS || norm(v) < EPS) return "undefined";
+  const d = dot(u, v);
+  if (Math.abs(d) <= eps) return "orthogonal";
+  return d > 0 ? "acute" : "obtuse";
+}
+
+export function isOrthogonal(u: Vec, v: Vec, eps = 1e-9): boolean {
+  return Math.abs(dot(u, v)) <= eps;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 3.3 — orthogonality and projections                          */
+/* ------------------------------------------------------------------ */
+
+/** proj_a u = ((u · a) / ||a||²) a   (Theorem 3.3.2) */
+export function projection<T extends Vec>(u: T, a: T): T {
+  const aa = normSquared(a);
+  if (aa < EPS) throw new Error("projection: a must be nonzero");
+  return scale(dot(u, a) / aa, a);
+}
+
+/** u − proj_a u : the vector component of u orthogonal to a. */
+export function orthogonalComponent<T extends Vec>(u: T, a: T): T {
+  return sub(u, projection(u, a));
+}
+
+/** ||proj_a u|| = |u · a| / ||a|| */
+export function projectionLength(u: Vec, a: Vec): number {
+  const na = norm(a);
+  if (na < EPS) throw new Error("projectionLength: a must be nonzero");
+  return Math.abs(dot(u, a)) / na;
+}
+
+/** Orthogonal projection of R² onto the line through the origin at angle θ. */
+export function projectOntoLine2D(theta: number, v: Vec2): Vec2 {
+  const c = Math.cos(theta);
+  const s = Math.sin(theta);
+  // P_θ = [[cos²θ, sinθcosθ],[sinθcosθ, sin²θ]]
+  return [c * c * v[0] + s * c * v[1], s * c * v[0] + s * s * v[1]];
+}
+
+/** Reflection of R² about the line through the origin at angle θ. */
+export function reflectAboutLine2D(theta: number, v: Vec2): Vec2 {
+  const c2 = Math.cos(2 * theta);
+  const s2 = Math.sin(2 * theta);
+  // H_θ = [[cos2θ, sin2θ],[sin2θ, −cos2θ]]
+  return [c2 * v[0] + s2 * v[1], s2 * v[0] - c2 * v[1]];
+}
+
+/**
+ * Distance from point P0 to the hyperplane n · x + d = 0  (i.e. a x + b y + c z + d = 0).
+ * D = |n · P0 + d| / ||n||   (Theorem 3.3.4)
+ */
+export function distancePointToHyperplane(p0: Vec, n: Vec, d: number): number {
+  const nn = norm(n);
+  if (nn < EPS) throw new Error("distancePointToHyperplane: normal must be nonzero");
+  return Math.abs(dot(n, p0) + d) / nn;
+}
+
+/** A plane written as a x + b y + c z = rhs. */
+export interface Plane {
+  readonly normal: Vec3;
+  readonly rhs: number;
+}
+
+/** Returns a point on the plane n · x = rhs (closest to the origin). */
+export function pointOnPlane(plane: Plane): Vec3 {
+  const nn = normSquared(plane.normal);
+  if (nn < EPS) throw new Error("pointOnPlane: normal must be nonzero");
+  return scale(plane.rhs / nn, plane.normal);
+}
+
+export function areParallel(u: Vec, v: Vec, eps = 1e-9): boolean {
+  if (u.length === 3 && v.length === 3) return norm(cross(u as Vec3, v as Vec3)) <= eps * Math.max(1, norm(u) * norm(v));
+  const c = angleBetween(u, v);
+  return Number.isNaN(c) || Math.abs(Math.sin(c)) <= eps;
+}
+
+/** Distance between two parallel planes (Example 10 in §3.3). Throws if not parallel. */
+export function distanceBetweenParallelPlanes(p1: Plane, p2: Plane): number {
+  if (!areParallel(p1.normal, p2.normal)) throw new Error("distanceBetweenParallelPlanes: planes are not parallel");
+  const p0 = pointOnPlane(p1);
+  return distancePointToHyperplane(p0, p2.normal, -p2.rhs);
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 3.5 — cross product and triple product                       */
+/* ------------------------------------------------------------------ */
+
+export function cross(u: Vec3, v: Vec3): Vec3 {
+  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+}
+
+/** u · (v × w) */
+export function scalarTripleProduct(u: Vec3, v: Vec3, w: Vec3): number {
+  return dot(u, cross(v, w));
+}
+
+/** det of a 3×3 matrix given by rows. */
+export function det3(m: Mat3): number {
+  return scalarTripleProduct(m[0], m[1], m[2]);
+}
+
+/** Area of the parallelogram determined by u and v: ||u × v||. */
+export function parallelogramArea(u: Vec3, v: Vec3): number {
+  return norm(cross(u, v));
+}
+
+/** Area of triangle P1P2P3 = ½ ||P1P2 × P1P3||. */
+export function triangleArea(p1: Vec3, p2: Vec3, p3: Vec3): number {
+  return 0.5 * parallelogramArea(sub(p2, p1), sub(p3, p1));
+}
+
+/** Volume of the parallelepiped determined by u, v, w = |u · (v × w)|. */
+export function parallelepipedVolume(u: Vec3, v: Vec3, w: Vec3): number {
+  return Math.abs(scalarTripleProduct(u, v, w));
+}
+
+export function areCoplanar(u: Vec3, v: Vec3, w: Vec3, eps = 1e-9): boolean {
+  return Math.abs(scalarTripleProduct(u, v, w)) <= eps;
+}
+
+/** Both sides of Lagrange's identity: ||u × v||² and ||u||²||v||² − (u · v)². */
+export function lagrangeIdentity(u: Vec3, v: Vec3): { lhs: number; rhs: number } {
+  return { lhs: normSquared(cross(u, v)), rhs: normSquared(u) * normSquared(v) - dot(u, v) ** 2 };
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 3.4 — matrices, RREF and null spaces                          */
+/* ------------------------------------------------------------------ */
+
+export function matVec(A: Matrix, x: Vec): number[] {
+  return A.map((row) => dot(row, x));
+}
+
+/** Reduced row echelon form, returning the matrix and pivot columns. */
+export function rref(A: Matrix, eps = 1e-10): { R: number[][]; pivots: number[] } {
+  const R = A.map((r) => [...r]);
+  const m = R.length;
+  const n = m > 0 ? R[0].length : 0;
+  const pivots: number[] = [];
+  let row = 0;
+  for (let col = 0; col < n && row < m; col++) {
+    let best = row;
+    for (let i = row + 1; i < m; i++) if (Math.abs(R[i][col]) > Math.abs(R[best][col])) best = i;
+    if (Math.abs(R[best][col]) <= eps) continue;
+    [R[row], R[best]] = [R[best], R[row]];
+    const p = R[row][col];
+    for (let j = 0; j < n; j++) R[row][j] /= p;
+    for (let i = 0; i < m; i++) {
+      if (i === row) continue;
+      const f = R[i][col];
+      if (f === 0) continue;
+      for (let j = 0; j < n; j++) R[i][j] -= f * R[row][j];
+    }
+    pivots.push(col);
+    row++;
+  }
+  for (const r of R) for (let j = 0; j < n; j++) if (Math.abs(r[j]) <= eps) r[j] = 0;
+  return { R, pivots };
+}
+
+/** Basis for the solution space of A x = 0 (one vector per free variable). */
+export function nullSpaceBasis(A: Matrix): number[][] {
+  const n = A.length > 0 ? A[0].length : 0;
+  const { R, pivots } = rref(A);
+  const free = Array.from({ length: n }, (_, j) => j).filter((j) => !pivots.includes(j));
+  return free.map((f) => {
+    const x = zero(n);
+    x[f] = 1;
+    pivots.forEach((pc, i) => {
+      x[pc] = -R[i][f];
+    });
+    return x;
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Chapter 4 — general matrices, bases, change of basis, rank/nullity   */
+/* ------------------------------------------------------------------ */
+
+export function transpose(A: Matrix): number[][] {
+  const m = A.length;
+  if (m === 0) return [];
+  const n = A[0].length;
+  return Array.from({ length: n }, (_, j) => Array.from({ length: m }, (__, i) => A[i][j]));
+}
+
+export function matMul(A: Matrix, B: Matrix): number[][] {
+  const m = A.length;
+  const k = m > 0 ? A[0].length : 0;
+  const p = B.length > 0 ? B[0].length : 0;
+  if (B.length !== k) throw new DimensionError("matMul", k, B.length);
+  return Array.from({ length: m }, (_, i) =>
+    Array.from({ length: p }, (__, j) => {
+      let s = 0;
+      for (let t = 0; t < k; t++) s += A[i][t] * B[t][j];
+      return Math.abs(s) < 1e-12 ? 0 : s;
+    }),
+  );
+}
+
+/** General n×n determinant via Gaussian elimination with partial pivoting. */
+export function det(A: Matrix, eps = 1e-10): number {
+  const n = A.length;
+  if (n === 0) return 1;
+  if (A.some((r) => r.length !== n)) throw new DimensionError("det", n, A[0]?.length ?? 0);
+  const M = A.map((r) => [...r]);
+  let sign = 1;
+  let d = 1;
+  for (let col = 0; col < n; col++) {
+    let best = col;
+    for (let i = col + 1; i < n; i++) if (Math.abs(M[i][col]) > Math.abs(M[best][col])) best = i;
+    if (Math.abs(M[best][col]) <= eps) return 0;
+    if (best !== col) {
+      [M[col], M[best]] = [M[best], M[col]];
+      sign = -sign;
+    }
+    const pivot = M[col][col];
+    d *= pivot;
+    for (let i = col + 1; i < n; i++) {
+      const f = M[i][col] / pivot;
+      for (let j = col; j < n; j++) M[i][j] -= f * M[col][j];
+    }
+  }
+  const out = sign * d;
+  return Math.abs(out) < 1e-12 ? 0 : out;
+}
+
+/** Inverse of a square matrix via Gauss–Jordan on [A | I]. Returns null if singular. */
+export function matInv(A: Matrix, eps = 1e-10): number[][] | null {
+  const n = A.length;
+  if (n === 0 || A.some((r) => r.length !== n)) return null;
+  const aug = A.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  const { R, pivots } = rref(aug, eps);
+  if (pivots.length < n || pivots[n - 1] >= n) return null;
+  return R.map((r) => r.slice(n));
+}
+
+export function rank(A: Matrix): number {
+  return rref(A).pivots.length;
+}
+
+export function nullity(A: Matrix): number {
+  const n = A.length > 0 ? A[0].length : 0;
+  return n - rank(A);
+}
+
+/** Basis for row(A): nonzero rows of RREF(A) (Theorem 4.8.4). */
+export function rowSpaceBasis(A: Matrix): number[][] {
+  const { R, pivots } = rref(A);
+  return R.slice(0, pivots.length);
+}
+
+/** Basis for col(A): pivot columns of original A (Theorem 4.8.5). */
+export function colSpaceBasis(A: Matrix): { basis: number[][]; pivotCols: number[] } {
+  const { pivots } = rref(A);
+  const cols = transpose(A);
+  return { basis: pivots.map((c) => cols[c]), pivotCols: pivots };
+}
+
+/** Basis for null(A^T), the left null space of A. */
+export function leftNullSpaceBasis(A: Matrix): number[][] {
+  return nullSpaceBasis(transpose(A));
+}
+
+/** Solve A x = b via RREF of the augmented matrix [A | b]. */
+export function solveLinearSystem(
+  A: Matrix,
+  b: Vec,
+  eps = 1e-10,
+): { consistent: boolean; particular: number[] | null; nullBasis: number[][]; R: number[][]; pivots: number[] } {
+  const m = A.length;
+  const n = m > 0 ? A[0].length : 0;
+  if (b.length !== m) throw new DimensionError("solveLinearSystem", m, b.length);
+  const aug = A.map((r, i) => [...r, b[i]]);
+  const { R, pivots } = rref(aug, eps);
+  if (pivots.includes(n)) {
+    return { consistent: false, particular: null, nullBasis: nullSpaceBasis(A), R, pivots };
+  }
+  const particular = zero(n);
+  pivots.forEach((pc, i) => {
+    particular[pc] = R[i][n];
+  });
+  return { consistent: true, particular, nullBasis: nullSpaceBasis(A), R, pivots };
+}
+
+/** True iff the given vectors are linearly independent. */
+export function isLinearlyIndependent(vectors: readonly Vec[]): boolean {
+  if (vectors.length === 0) return true;
+  const A = transpose(vectors);
+  return rank(A) === vectors.length;
+}
+
+/** Coordinate vector [v]_B relative to a basis B = [b1, ..., bn]. Returns null if not in span or B is dependent. */
+export function coordinatesInBasis(v: Vec, basis: readonly Vec[]): number[] | null {
+  if (basis.length === 0) return null;
+  const B = transpose(basis);
+  const sol = solveLinearSystem(B, v);
+  if (!sol.consistent || sol.nullBasis.length > 0) return null;
+  return sol.particular;
+}
+
+/**
+ * Transition matrix P_{from -> to} such that [v]_to = P [v]_from.
+ * Computed via Gauss–Jordan on [B_to | B_from] -> [I | P] (Section 4.7).
+ */
+export function transitionMatrix(
+  fromBasis: readonly Vec[],
+  toBasis: readonly Vec[],
+): { matrix: number[][]; augmentedRref: number[][] } | null {
+  const n = fromBasis.length;
+  if (n === 0 || toBasis.length !== n) return null;
+  const Bto = transpose(toBasis);
+  const Bfrom = transpose(fromBasis);
+  if (Bto.length !== n || Bfrom.length !== n) return null;
+  const aug = Bto.map((r, i) => [...r, ...Bfrom[i]]);
+  const { R, pivots } = rref(aug);
+  if (pivots.length < n || pivots[n - 1] >= n) return null;
+  return { matrix: R.map((r) => r.slice(n)), augmentedRref: R };
+}
+
+/** Evaluate the Wronskian determinant given the k×k derivative matrix at x. */
+export function wronskian(derivativeMatrix: Matrix): number {
+  return det(derivativeMatrix);
+}
+
+/* ------------------------------------------------------------------ */
+/* Chapter 6 — inner products, Gram–Schmidt, QR, least squares, Fourier */
+/* ------------------------------------------------------------------ */
+
+/** Weighted Euclidean inner product <u, v>_w = Σ w_i u_i v_i (Section 6.1). */
+export function weightedDot(u: Vec, v: Vec, weights: Vec): number {
+  assertSameDim("weightedDot", u, v);
+  assertSameDim("weightedDot", u, weights);
+  let s = 0;
+  for (let i = 0; i < u.length; i++) s += weights[i] * u[i] * v[i];
+  return s;
+}
+
+export function weightedNorm(v: Vec, weights: Vec): number {
+  return Math.sqrt(Math.max(0, weightedDot(v, v, weights)));
+}
+
+export function weightedAngle(u: Vec, v: Vec, weights: Vec): number {
+  const nu = weightedNorm(u, weights);
+  const nv = weightedNorm(v, weights);
+  if (nu < EPS || nv < EPS) return Number.NaN;
+  return Math.acos(clamp(weightedDot(u, v, weights) / (nu * nv), -1, 1));
+}
+
+/** Standard Frobenius inner product <A, B> = tr(B^T A) = Σ a_ij b_ij (§6.1 Ex. 6). */
+export function frobeniusDot(A: Matrix, B: Matrix): number {
+  let s = 0;
+  for (let i = 0; i < A.length; i++) {
+    for (let j = 0; j < (A[i]?.length ?? 0); j++) s += A[i][j] * (B[i]?.[j] ?? 0);
+  }
+  return s;
+}
+
+/**
+ * Gram–Schmidt orthogonalization process (Theorem 6.3.5).
+ * Returns both orthogonal vectors v_k and orthonormal vectors q_k.
+ */
+export function gramSchmidt(vectors: readonly Vec[]): {
+  orthogonal: number[][];
+  orthonormal: number[][];
+} {
+  const orthogonal: number[][] = [];
+  const orthonormal: number[][] = [];
+
+  for (const u of vectors) {
+    let v = [...u];
+    for (const prev of orthogonal) {
+      const pNormSq = normSquared(prev);
+      if (pNormSq > EPS) {
+        const factor = dot(u, prev) / pNormSq;
+        v = v.map((x, i) => x - factor * prev[i]);
+      }
+    }
+    v = v.map((x) => (Math.abs(x) < 1e-11 ? 0 : x));
+    orthogonal.push(v);
+    const nv = norm(v);
+    orthonormal.push(nv > EPS ? v.map((x) => x / nv) : v.map(() => 0));
+  }
+  return { orthogonal, orthonormal };
+}
+
+/**
+ * QR-Decomposition A = Q R for an m×n matrix A with linearly independent columns (Theorem 6.3.7).
+ * Returns null if the columns of A are linearly dependent.
+ */
+export function qrDecomposition(A: Matrix): { Q: number[][]; R: number[][] } | null {
+  if (A.length === 0 || A[0].length === 0) return null;
+  const cols = transpose(A);
+  const { orthonormal } = gramSchmidt(cols);
+  if (orthonormal.some((q) => norm(q) < 1e-7)) return null;
+  const Q = transpose(orthonormal);
+  const R = matMul(transpose(Q), A);
+  // Zero out sub-diagonal noise
+  for (let i = 0; i < R.length; i++) {
+    for (let j = 0; j < R[i].length; j++) {
+      if (i > j || Math.abs(R[i][j]) < 1e-10) R[i][j] = 0;
+    }
+  }
+  return { Q, R };
+}
+
+/**
+ * Least squares solution of A x = b via the normal equations A^T A x = A^T b (Theorem 6.4.2).
+ */
+export function leastSquares(
+  A: Matrix,
+  b: Vec,
+): {
+  xHat: number[];
+  projection: number[];
+  errorVec: number[];
+  errorNorm: number;
+  normalA: number[][];
+  normalB: number[];
+  unique: boolean;
+} {
+  const At = transpose(A);
+  const normalA = matMul(At, A);
+  const normalB = matVec(At, b);
+  const sol = solveLinearSystem(normalA, normalB);
+  const xHat = sol.particular ?? zero(A[0]?.length ?? 0);
+  const proj = matVec(A, xHat);
+  const errorVec = sub(b, proj) as number[];
+  return {
+    xHat,
+    projection: proj,
+    errorVec,
+    errorNorm: norm(errorVec),
+    normalA,
+    normalB,
+    unique: sol.nullBasis.length === 0,
+  };
+}
+
+/**
+ * Polynomial least squares fit y ≈ c_0 + c_1 x + ... + c_d x^d (Section 6.5).
+ */
+export function polyLeastSquares(
+  points: readonly Vec2[],
+  degree: number,
+): {
+  coeffs: number[];
+  predict: (x: number) => number;
+  residuals: number[];
+  sse: number;
+  M: number[][];
+  normalA: number[][];
+  normalB: number[];
+} {
+  const M = points.map(([x]) => Array.from({ length: degree + 1 }, (_, p) => Math.pow(x, p)));
+  const y = points.map(([, py]) => py);
+  const ls = leastSquares(M, y);
+  const predict = (x: number) => ls.xHat.reduce((acc, c, p) => acc + c * Math.pow(x, p), 0);
+  const residuals = points.map(([x, py]) => py - predict(x));
+  const sse = residuals.reduce((acc, e) => acc + e * e, 0);
+  return { coeffs: ls.xHat, predict, residuals, sse, M, normalA: ls.normalA, normalB: ls.normalB };
+}
+
+export interface FourierCoeffs {
+  readonly a0: number;
+  readonly a: readonly number[];
+  readonly b: readonly number[];
+}
+
+/**
+ * Fourier coefficients on [0, 2π] via composite trapezoidal rule (Theorem 6.6.1):
+ *   f(x) ≈ a0/2 + Σ_{k=1}^n (a_k cos(kx) + b_k sin(kx))
+ */
+export function fourierCoefficients(fn: (x: number) => number, order: number, samples = 400): FourierCoeffs {
+  const h = (2 * Math.PI) / samples;
+  let sumA0 = 0;
+  const a = Array.from({ length: order }, () => 0);
+  const b = Array.from({ length: order }, () => 0);
+
+  for (let i = 0; i < samples; i++) {
+    const x = (i + 0.5) * h;
+    const fx = fn(x);
+    sumA0 += fx * h;
+    for (let k = 1; k <= order; k++) {
+      a[k - 1] += fx * Math.cos(k * x) * h;
+      b[k - 1] += fx * Math.sin(k * x) * h;
+    }
+  }
+  const clean = (v: number) => (Math.abs(v) < 1e-6 ? 0 : v);
+  return {
+    a0: clean(sumA0 / Math.PI),
+    a: a.map((v) => clean(v / Math.PI)),
+    b: b.map((v) => clean(v / Math.PI)),
+  };
+}
+
+export function evalFourier(coeffs: FourierCoeffs, x: number): number {
+  let y = coeffs.a0 / 2;
+  for (let k = 1; k <= coeffs.a.length; k++) {
+    y += coeffs.a[k - 1] * Math.cos(k * x) + coeffs.b[k - 1] * Math.sin(k * x);
+  }
+  return y;
+}
+
+export function l2ErrorOnInterval(fn: (x: number) => number, approx: (x: number) => number, samples = 300): number {
+  const h = (2 * Math.PI) / samples;
+  let acc = 0;
+  for (let i = 0; i < samples; i++) {
+    const x = (i + 0.5) * h;
+    const diff = fn(x) - approx(x);
+    acc += diff * diff * h;
+  }
+  return Math.sqrt(acc);
+}
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                               */
+/* ------------------------------------------------------------------ */
+
+export function clamp(x: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, x));
+}
+
+export function approxEqual(a: number, b: number, eps = 1e-9): boolean {
+  return Math.abs(a - b) <= eps;
+}
+
+export function vecApproxEqual(u: Vec, v: Vec, eps = 1e-9): boolean {
+  return u.length === v.length && u.every((x, i) => Math.abs(x - v[i]) <= eps);
+}
+
+export const radToDeg = (r: number): number => (r * 180) / Math.PI;
+export const degToRad = (d: number): number => (d * Math.PI) / 180;
+
+/** Format a number compactly (trims trailing zeros, avoids "-0"). */
+export function fmt(x: number, digits = 2): string {
+  if (!Number.isFinite(x)) return "undefined";
+  const r = Number(x.toFixed(digits));
+  return (Object.is(r, -0) ? 0 : r).toString();
+}
+
+export function fmtVec(v: Vec, digits = 2): string {
+  return `(${v.map((x) => fmt(x, digits)).join(", ")})`;
+}
+
+/**
+ * Simplify √n for a non-negative integer n into k√m with m square-free.
+ * Returns null if n is not (close to) an integer.
+ */
+export function simplifySqrt(n: number): { coef: number; radicand: number } | null {
+  const r = Math.round(n);
+  if (Math.abs(n - r) > 1e-9 || r < 0) return null;
+  let coef = 1;
+  let rad = r;
+  for (let f = 2; f * f <= rad; f++) {
+    while (rad % (f * f) === 0) {
+      rad /= f * f;
+      coef *= f;
+    }
+  }
+  return { coef, radicand: rad };
+}
+
+/** LaTeX for √n, simplified when n is an integer; decimal otherwise. */
+export function sqrtLatex(nSquared: number, digits = 3): string {
+  const s = simplifySqrt(nSquared);
+  if (!s) return fmt(Math.sqrt(nSquared), digits);
+  if (s.radicand === 1) return `${s.coef}`;
+  if (s.radicand === 0) return "0";
+  return `${s.coef === 1 ? "" : s.coef}\\sqrt{${s.radicand}}`;
+}

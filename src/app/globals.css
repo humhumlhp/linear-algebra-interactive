@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-body), "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-code), "JetBrains Mono", Consolas, monospace;
+
+  /* Minimalist palette: Paper / Ink / Muted / Hairline / Accent */
+  --color-paper: #FAFAF8;
+  --color-ink: #1C1C1E;
+  --color-muted: #74747B;
+  --color-hairline: #E7E7E9;
+  --color-accent: #2563EB;
+
+  /* Legacy token names kept so nothing breaks */
+  --color-bg-base: #FAFAF8;
+  --color-surface: #FFFFFF;
+  --color-secondary: #74747B;
+  --color-body-ink: #1C1C1E;
+  --color-hot-formula: #2563EB;
+  --color-hot-note: #2563EB;
+  --color-hot-amber: #2563EB;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+/* Minimalist: flat paper background, no grid texture */
+body {
+  background-color: #FAFAF8;
+  color: #1C1C1E;
+  @apply font-sans antialiased selection:bg-[#2563EB]/15 selection:text-[#1C1C1E];
+}
+
+.dark body {
+  background-color: #111113;
+  color: #F4F4F5;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Body prose — quiet ink, generous leading */
+.prose-lecture {
+  @apply font-sans text-[0.94rem] leading-7 text-[#1C1C1E] dark:text-[#F4F4F5];
+}
+.prose-lecture p {
+  @apply my-4;
+}
+.prose-lecture ul {
+  @apply my-4 list-disc space-y-1.5 pl-5 marker:text-[#74747B] dark:marker:text-[#A1A1AA];
+}
+.prose-lecture ol {
+  @apply my-4 list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-[#74747B] dark:marker:text-[#A1A1AA];
+}
+.prose-lecture strong {
+  @apply font-bold text-[#1C1C1E] dark:text-white;
+}
+
+main section > h3 {
+  font-family: var(--font-display);
+  @apply text-lg font-bold tracking-tight text-[#1C1C1E] dark:text-white;
+}
+
+/* Flat panel surface (replaces glassmorphism): hairline border, 8px radius, no blur or shadow */
+.glass-panel {
+  background-color: #FFFFFF;
+  border: 1px solid #E7E7E9;
+  @apply rounded-lg;
+}
+.dark .glass-panel {
+  background-color: #18181B;
+  border: 1px solid #2A2A2E;
+}
+
+/* Flat inner tile / capsule */
+.glass-tile {
+  background-color: #FFFFFF;
+  border: 1px solid #E7E7E9;
+  @apply rounded-lg transition-colors duration-200;
+}
+.dark .glass-tile {
+  background-color: #18181B;
+  border: 1px solid #2A2A2E;
+}
+
+/* Math: ink-colored formulas, hairline-framed display blocks */
+.katex {
+  font-size: 1.04em;
+  color: #1C1C1E;
+}
+.dark .katex {
+  color: #F4F4F5;
+}
+.katex-display {
+  background-color: #FAFAF8;
+  border: 1px solid #E7E7E9;
+  @apply my-4 overflow-x-auto overflow-y-hidden rounded-lg px-4 py-3 dark:border-[#2A2A2E] dark:bg-[#18181B];
+}
+.katex-display > .katex {
+  color: #1C1C1E;
+}
+.dark .katex-display > .katex {
+  color: #F4F4F5;
+}
+
+/* Minimal range sliders: thin hairline track, ink thumb, 16px-tall tap target */
+input[type="range"].slider {
+  @apply h-4 w-full cursor-pointer appearance-none bg-transparent;
+}
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  border: 1px solid #E7E7E9;
+  background-color: #FAFAF8;
+}
+.dark input[type="range"].slider::-webkit-slider-runnable-track {
+  border: 1px solid #2A2A2E;
+  background-color: #18181B;
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  margin-top: -4px;
+  height: 16px;
+  width: 16px;
+  appearance: none;
+  border-radius: 9999px;
+  border: 1px solid #1C1C1E;
+  background-color: #FFFFFF;
+  transition: background-color 150ms;
+}
+input[type="range"].slider::-webkit-slider-thumb:hover {
+  background-color: #2563EB;
+}
+.dark input[type="range"].slider::-webkit-slider-thumb {
+  border: 1px solid #2A2A2E;
+  background-color: #F4F4F5;
+}
+input[type="range"].slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  border: 1px solid #E7E7E9;
+  background-color: #FAFAF8;
+}
+.dark input[type="range"].slider::-moz-range-track {
+  border: 1px solid #2A2A2E;
+  background-color: #18181B;
+}
+input[type="range"].slider::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  border: 1px solid #1C1C1E;
+  background-color: #FFFFFF;
+}
+input[type="range"].slider::-moz-range-thumb:hover {
+  background-color: #2563EB;
+}
+.dark input[type="range"].slider::-moz-range-thumb {
+  border: 1px solid #2A2A2E;
+  background-color: #F4F4F5;
+}
+
+/* Number inputs without spinners */
+input[type="number"].num {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type="number"].num::-webkit-inner-spin-button,
+input[type="number"].num::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Thin scrollbars */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(116, 116, 123, 0.4) transparent;
+}
+
+.html-label {
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  text-shadow:
+    0 0 4px var(--label-halo, #FAFAF8),
+    0 0 4px var(--label-halo, #FAFAF8);
+}
+.dark .html-label {
+  --label-halo: #111113;
+}
