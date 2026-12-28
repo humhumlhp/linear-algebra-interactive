@@ -7,7 +7,7 @@ import { SECTIONS } from "@/data/chapter3";
 import { SECTIONS_CH4 } from "@/data/chapter4";
 import { SECTIONS_CH5 } from "@/data/chapter5";
 import { SECTIONS_CH6 } from "@/data/chapter6";
-import { CHAPTERS_META, computeChapterProgress, computeOverallProgress, getChapterMeta } from "@/lib/courseMeta";
+import { CHAPTERS_META, computeChapterProgress, getChapterMeta } from "@/lib/courseMeta";
 import { ChapterNavBar } from "./ChapterNavBar";
 import { FormulaDrawer, type ChapterId } from "./FormulaDrawer";
 import { loadProgress, saveProgress, saveSectionScroll, type ProgressState } from "@/lib/progress";
@@ -19,7 +19,6 @@ export function LectureShell({
  onToggleSidebar,
  onSelectChapter,
  onSelectSection,
- onOpenStudyHub,
  onGoHome,
  onResetProgress,
  leftPane,
@@ -31,7 +30,6 @@ export function LectureShell({
  onToggleSidebar: () => void;
  onSelectChapter: (ch: ChapterId) => void;
  onSelectSection: (id: string) => void;
- onOpenStudyHub: () => void;
  onGoHome: () => void;
  onResetProgress: () => void;
  leftPane: ReactNode;
@@ -90,10 +88,6 @@ export function LectureShell({
     return map;
   }, [savedSnapshot, sectionProgress]);
 
-  const studyMasteryPct = useMemo(
-    () => computeOverallProgress(savedSnapshot).studyMasteryPct,
-    [savedSnapshot],
-  );
   const activeChapterMeta = getChapterMeta(activeChapter);
 
   const chapterTotal = sections.reduce((acc, s) => acc + (sectionProgress[s.id] ?? 0), 0);
@@ -264,12 +258,10 @@ export function LectureShell({
  return (
   <div className="flex min-h-screen flex-col lg:h-screen lg:overflow-hidden">
    <ChapterNavBar
-    activeView="lecture"
     activeChapter={activeChapter}
     contextTitle={`${activeChapterMeta.label} · ${chapterTitle}`}
     contextBadge={`Section ${current.id}`}
     chapterProgressMap={chapterProgressMap}
-    studyMasteryPct={studyMasteryPct}
     showSidebarToggle
     onToggleSidebar={() => {
      if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -280,7 +272,6 @@ export function LectureShell({
     }}
     onGoHome={onGoHome}
     onSelectChapter={onSelectChapter}
-    onOpenStudyHub={onOpenStudyHub}
     onOpenFormulas={() => setDrawerOpen(true)}
    />
 

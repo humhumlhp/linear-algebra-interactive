@@ -1,37 +1,28 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { CHAPTERS_META, type ChapterId } from "@/lib/courseMeta";
 import { setTheme, useTheme } from "@/lib/theme";
 
 export function ChapterNavBar({
-  activeView,
   activeChapter,
   contextTitle,
   contextBadge,
   chapterProgressMap,
-  studyMasteryPct = 0,
   showSidebarToggle = false,
   onToggleSidebar,
   onGoHome,
   onSelectChapter,
-  onOpenStudyHub,
   onOpenFormulas,
-  rightExtra,
 }: {
-  activeView: "lecture" | "study";
-  activeChapter?: ChapterId;
+  activeChapter: ChapterId;
   contextTitle: string;
   contextBadge?: string;
   chapterProgressMap?: Readonly<Record<ChapterId, number>>;
-  studyMasteryPct?: number;
   showSidebarToggle?: boolean;
   onToggleSidebar?: () => void;
   onGoHome: () => void;
   onSelectChapter: (ch: ChapterId) => void;
-  onOpenStudyHub: () => void;
   onOpenFormulas: () => void;
-  rightExtra?: ReactNode;
 }) {
   const theme = useTheme();
 
@@ -96,8 +87,6 @@ export function ChapterNavBar({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {rightExtra}
-
             <button
               type="button"
               onClick={onOpenFormulas}
@@ -135,11 +124,11 @@ export function ChapterNavBar({
 
         {/* Tier 2: Full-Label Architectural Chapter Navigation Bar */}
         <nav
-          aria-label="Course chapters and Revision Hub"
+          aria-label="Course chapters"
           className="thin-scroll flex items-stretch divide-x divide-[#E7E7E9] overflow-x-auto bg-[#FAFAF8] dark:divide-[#2A2A2E] dark:bg-[#141417]"
         >
           {CHAPTERS_META.map((ch) => {
-            const isActive = activeView === "lecture" && activeChapter === ch.id;
+            const isActive = activeChapter === ch.id;
             const pct = chapterProgressMap?.[ch.id] ?? 0;
             return (
               <button
@@ -148,7 +137,7 @@ export function ChapterNavBar({
                 onClick={() => onSelectChapter(ch.id)}
                 title={`${ch.label} — ${ch.fullTitle} (${pct}% complete)`}
                 aria-current={isActive ? "page" : undefined}
-                className={`group relative flex min-w-[144px] flex-1 flex-col justify-between px-3 py-2 text-left transition ${
+                className={`group relative flex min-w-[156px] flex-1 flex-col justify-between px-3.5 py-2 text-left transition ${
                   isActive
                     ? "bg-white text-[#1C1C1E] dark:bg-[#1E1E22] dark:text-white"
                     : "text-[#74747B] hover:bg-white/70 hover:text-[#1C1C1E] dark:text-[#A1A1AA] dark:hover:bg-[#1B1B1F] dark:hover:text-white"
@@ -193,43 +182,6 @@ export function ChapterNavBar({
               </button>
             );
           })}
-
-          {/* Dedicated Revision Hub Tab */}
-          <button
-            type="button"
-            onClick={onOpenStudyHub}
-            title="Revision Hub — Fact-Checked Study System for Lectures 3 to 6"
-            aria-current={activeView === "study" ? "page" : undefined}
-            className={`group relative flex min-w-[152px] flex-1 flex-col justify-between px-3 py-2 text-left transition ${
-              activeView === "study"
-                ? "bg-[#2563EB]/10 text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-[#93C5FD]"
-                : "text-[#2563EB] hover:bg-[#2563EB]/5 dark:text-[#93C5FD] dark:hover:bg-[#2563EB]/10"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider">
-                Study System
-              </span>
-              {studyMasteryPct > 0 && (
-                <span className="font-mono text-[10px] font-bold tabular-nums">
-                  {studyMasteryPct}%
-                </span>
-              )}
-            </div>
-            <span className="mt-0.5 truncate font-sans text-xs font-bold leading-tight">
-              Revision Hub
-            </span>
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-transparent">
-              {activeView === "study" ? (
-                <span className="block h-full w-full bg-[#2563EB] dark:bg-[#60A5FA]" />
-              ) : studyMasteryPct > 0 ? (
-                <span
-                  className="block h-full bg-[#2563EB]/55 transition-all"
-                  style={{ width: `${studyMasteryPct}%` }}
-                />
-              ) : null}
-            </span>
-          </button>
         </nav>
       </div>
     </header>

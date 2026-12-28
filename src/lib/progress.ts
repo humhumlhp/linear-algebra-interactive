@@ -37,21 +37,8 @@ export function clearVisitSessionActive(): void {
   }
 }
 
-export interface StudyHubProgress {
-  /** Leitner mastery box per flashcard id: 0 = new/again, 1 = learning, 2 = good, 3 = mastered. */
-  flashcardBox?: Record<string, 0 | 1 | 2 | 3>;
-  /** Selected option index per diagnostic quiz question id. */
-  quizAnswers?: Record<string, number>;
-  /** Fact-check table rows marked as reviewed by the user. */
-  reviewedEntries?: Record<string, boolean>;
-  /** A4 cheat-sheet checklist items ticked off by the user. */
-  cheatSheetChecked?: Record<string, boolean>;
-}
-
 export interface ProgressState {
   section?: string;
-  /** Active top-level workspace mode ("lecture" vs. "study" revision hub). */
-  mode?: "lecture" | "study";
   /** Last opened section id for each chapter ("1".."6"). */
   lastSectionByChapter?: Record<string, string>;
   /** Maximum scroll completion ratio (0..1) reached in each section id. */
@@ -62,8 +49,6 @@ export interface ProgressState {
   topics?: string[];
   /** Persisted desktop sidebar open/closed state. */
   sidebarOpen?: boolean;
-  /** Persisted Study Hub revision progress (flashcards, quiz, table reviews, cheat sheet). */
-  study?: StudyHubProgress;
 }
 
 export function loadProgress(): ProgressState {
@@ -129,47 +114,6 @@ export function saveCheckAnswers(checkId: string, answers: Record<string, boolea
 
 export function loadCheckAnswers(checkId: string): Record<string, boolean> {
   return loadProgress().answers?.[checkId] ?? {};
-}
-
-export function loadStudyProgress(): StudyHubProgress {
-  return loadProgress().study ?? {};
-}
-
-export function saveStudyProgress(patch: Partial<StudyHubProgress>): void {
-  try {
-    const current = loadProgress();
-    const prevStudy = current.study ?? {};
-    const nextStudy: StudyHubProgress = {
-      ...prevStudy,
-      ...patch,
-      flashcardBox: patch.flashcardBox
-        ? { ...(prevStudy.flashcardBox ?? {}), ...patch.flashcardBox }
-        : prevStudy.flashcardBox,
-      quizAnswers: patch.quizAnswers
-        ? { ...(prevStudy.quizAnswers ?? {}), ...patch.quizAnswers }
-        : prevStudy.quizAnswers,
-      reviewedEntries: patch.reviewedEntries
-        ? { ...(prevStudy.reviewedEntries ?? {}), ...patch.reviewedEntries }
-        : prevStudy.reviewedEntries,
-      cheatSheetChecked: patch.cheatSheetChecked
-        ? { ...(prevStudy.cheatSheetChecked ?? {}), ...patch.cheatSheetChecked }
-        : prevStudy.cheatSheetChecked,
-    };
-    saveProgress({ study: nextStudy });
-  } catch {
-    /* ignore */
-  }
-}
-
-export function resetStudyProgress(): void {
-  try {
-    const current = loadProgress();
-    const { study: _removed, ...rest } = current;
-    void _removed;
-    localStorage.setItem(KEY, JSON.stringify(rest));
-  } catch {
-    /* ignore */
-  }
 }
 
 export function clearProgress(): void {

@@ -4,12 +4,6 @@ import { SECTIONS as SECTIONS_CH3 } from "@/data/chapter3";
 import { SECTIONS_CH4 } from "@/data/chapter4";
 import { SECTIONS_CH5 } from "@/data/chapter5";
 import { SECTIONS_CH6 } from "@/data/chapter6";
-import {
-  CHEAT_SHEET_ITEMS,
-  FACT_CHECK_ENTRIES,
-  STUDY_FLASHCARDS,
-  STUDY_QUIZ_QUESTIONS,
-} from "@/data/studySystem";
 import type { ProgressState } from "./progress";
 
 export type ChapterId = "1" | "2" | "3" | "4" | "5" | "6";
@@ -132,18 +126,9 @@ export interface OverallProgressSummary {
   readonly chapters: readonly ChapterProgressSummary[];
   readonly totalSections: number;
   readonly completedSections: number;
+  readonly chaptersStarted: number;
   readonly coursePct: number;
   readonly conceptChecksAnswered: number;
-  readonly studyTableReviewed: number;
-  readonly studyTableCoreTotal: number;
-  readonly flashcardsMastered: number;
-  readonly flashcardsTotal: number;
-  readonly quizCorrect: number;
-  readonly quizAnswered: number;
-  readonly quizTotal: number;
-  readonly cheatSheetDone: number;
-  readonly cheatSheetTotal: number;
-  readonly studyMasteryPct: number;
   readonly hasAnyProgress: boolean;
 }
 
@@ -151,6 +136,7 @@ export function computeOverallProgress(saved: ProgressState): OverallProgressSum
   const chapters = CHAPTERS_META.map((c) => computeChapterProgress(c, saved));
   const totalSections = chapters.reduce((acc, c) => acc + c.totalSections, 0);
   const completedSections = chapters.reduce((acc, c) => acc + c.completedSections, 0);
+  const chaptersStarted = chapters.filter((c) => c.pct > 0).length;
   const sp = saved.sectionProgress ?? {};
   const allSectionIds = CHAPTERS_META.flatMap((c) => c.sectionIds);
   const rawCourseSum = allSectionIds.reduce((acc, id) => acc + (sp[id] ?? 0), 0);
@@ -163,43 +149,16 @@ export function computeOverallProgress(saved: ProgressState): OverallProgressSum
     }
   }
 
-  const study = saved.study ?? {};
-  const coreEntries = FACT_CHECK_ENTRIES.filter((e) => e.isCoreMission);
-  const studyTableReviewed = coreEntries.filter((e) => study.reviewedEntries?.[e.id]).length;
-  const flashcardsMastered = STUDY_FLASHCARDS.filter((c) => (study.flashcardBox?.[c.id] ?? 0) === 3).length;
-  const quizCorrect = STUDY_QUIZ_QUESTIONS.filter((q) => study.quizAnswers?.[q.id] === q.correctIndex).length;
-  const quizAnswered = STUDY_QUIZ_QUESTIONS.filter((q) => study.quizAnswers?.[q.id] !== undefined).length;
-  const cheatSheetDone = CHEAT_SHEET_ITEMS.filter((i) => study.cheatSheetChecked?.[i.id]).length;
-
-  const studyTotalUnits = coreEntries.length + STUDY_FLASHCARDS.length + STUDY_QUIZ_QUESTIONS.length + CHEAT_SHEET_ITEMS.length;
-  const studyDoneUnits = studyTableReviewed + flashcardsMastered + quizCorrect + cheatSheetDone;
-  const studyMasteryPct = studyTotalUnits > 0 ? Math.min(100, Math.round((studyDoneUnits / studyTotalUnits) * 100)) : 0;
-
   const hasAnyProgress =
-    rawCourseSum > 0 ||
-    conceptChecksAnswered > 0 ||
-    studyTableReviewed > 0 ||
-    flashcardsMastered > 0 ||
-    quizAnswered > 0 ||
-    cheatSheetDone > 0 ||
-    Boolean(saved.section);
+    rawCourseSum > 0 || conceptChecksAnswered > 0 || Boolean(saved.section);
 
   return {
     chapters,
     totalSections,
     completedSections,
+    chaptersStarted,
     coursePct,
     conceptChecksAnswered,
-    studyTableReviewed,
-    studyTableCoreTotal: coreEntries.length,
-    flashcardsMastered,
-    flashcardsTotal: STUDY_FLASHCARDS.length,
-    quizCorrect,
-    quizAnswered,
-    quizTotal: STUDY_QUIZ_QUESTIONS.length,
-    cheatSheetDone,
-    cheatSheetTotal: CHEAT_SHEET_ITEMS.length,
-    studyMasteryPct,
     hasAnyProgress,
   };
 }

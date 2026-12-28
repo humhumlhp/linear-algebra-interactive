@@ -14,19 +14,15 @@ import { setTheme, useTheme } from "@/lib/theme";
 
 export function HomeScreen({
   savedProgress,
-  resumeMode,
   resumeSection,
   onContinue,
   onSelectChapter,
-  onOpenStudyHub,
   onResetAll,
 }: {
   savedProgress: ProgressState;
-  resumeMode: "lecture" | "study";
   resumeSection: string;
   onContinue: () => void;
   onSelectChapter: (ch: ChapterId) => void;
-  onOpenStudyHub: () => void;
   onResetAll: () => void;
 }) {
   const theme = useTheme();
@@ -38,10 +34,7 @@ export function HomeScreen({
   const resumeChapterMeta = getChapterMeta(resumeChapterId);
   const resumeSectionTitle = getSectionTitle(resumeSection);
 
-  const resumeDestinationLabel =
-    resumeMode === "study"
-      ? "Revision Hub — Fact-Checked Study System (Lectures 3 to 6)"
-      : `${resumeChapterMeta.label}, Section ${resumeSection} — ${resumeSectionTitle}`;
+  const resumeDestinationLabel = `${resumeChapterMeta.label}, Section ${resumeSection} — ${resumeSectionTitle}`;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -116,21 +109,21 @@ export function HomeScreen({
 
               <p className="mt-2 font-sans text-sm leading-relaxed text-[#74747B] dark:text-[#A1A1AA]">
                 {summary.hasAnyProgress
-                  ? `You have completed ${summary.coursePct}% of the interactive chapters and ${summary.studyMasteryPct}% of the Revision Hub. Pick up right where you left off below.`
-                  : "Explore interactive 2D and 3D linear algebra labs across Chapters 1 through 6, or drill with the fact-checked Revision Hub for Lectures 3 to 6."}
+                  ? `You have completed ${summary.coursePct}% of the course (${summary.completedSections} of ${summary.totalSections} sections finished). Press continue to jump right back to where you left off.`
+                  : "Explore interactive 2D and 3D linear algebra modules across Chapters 1 through 6, complete with live visualizers and concept checks."}
               </p>
 
               {/* Resume Destination Preview */}
               <div className="mt-4 rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3.5 py-2.5 dark:border-[#2A2A2E] dark:bg-[#111113]">
                 <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
-                  {summary.hasAnyProgress ? "Last Active Location" : "Recommended Starting Point"}
+                  {summary.hasAnyProgress ? "Last Active Section" : "Starting Point"}
                 </div>
                 <div className="mt-0.5 font-sans text-xs font-semibold text-[#1C1C1E] dark:text-white sm:text-sm">
                   {resumeDestinationLabel}
                 </div>
               </div>
 
-              {/* Primary & Secondary Actions */}
+              {/* Primary Action */}
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -140,35 +133,19 @@ export function HomeScreen({
                   <span>{summary.hasAnyProgress ? "Continue Course" : "Start Course"}</span>
                   <span aria-hidden="true">→</span>
                 </button>
-
-                {resumeMode === "lecture" ? (
-                  <button
-                    type="button"
-                    onClick={onOpenStudyHub}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#2563EB]/40 bg-[#2563EB]/10 px-4 py-3 font-sans text-sm font-semibold text-[#1D4ED8] transition hover:bg-[#2563EB]/15 dark:text-[#93C5FD]"
-                  >
-                    <span>Open Revision Hub</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSelectChapter(resumeChapterId)}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#E7E7E9] bg-white px-4 py-3 font-sans text-sm font-semibold text-[#1C1C1E] transition hover:border-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-white dark:hover:border-white"
-                  >
-                    <span>Open {resumeChapterMeta.label}</span>
-                  </button>
-                )}
               </div>
             </div>
 
-            {/* 4 Progress Summary Metrics */}
-            <div className="grid w-full grid-cols-2 gap-3 lg:w-[420px] lg:shrink-0">
+            {/* 3 Clean Progress Metrics */}
+            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3 lg:w-[440px] lg:shrink-0 lg:grid-cols-1">
               <div className="glass-tile p-4">
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
-                  Course Reading
-                </div>
-                <div className="font-display mt-1.5 text-2xl font-extrabold text-[#1C1C1E] dark:text-white">
-                  {summary.coursePct}%
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
+                    Overall Progress
+                  </span>
+                  <span className="font-display text-xl font-extrabold text-[#1C1C1E] dark:text-white">
+                    {summary.coursePct}%
+                  </span>
                 </div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                   <div
@@ -177,113 +154,36 @@ export function HomeScreen({
                   />
                 </div>
                 <div className="mt-1.5 font-sans text-[11px] text-[#74747B] dark:text-[#A1A1AA]">
-                  {summary.completedSections} of {summary.totalSections} sections finished
+                  {summary.completedSections} of {summary.totalSections} sections completed
                 </div>
               </div>
 
-              <div className="glass-tile p-4">
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
-                  Concept Checks
+              <div className="grid grid-cols-2 gap-3 sm:col-span-2 lg:col-span-1">
+                <div className="glass-tile p-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
+                    Chapters Started
+                  </div>
+                  <div className="font-display mt-1.5 text-2xl font-extrabold text-[#1C1C1E] dark:text-white">
+                    {summary.chaptersStarted}/{CHAPTERS_META.length}
+                  </div>
+                  <div className="mt-1 font-sans text-[11px] text-[#74747B] dark:text-[#A1A1AA]">
+                    Active chapters
+                  </div>
                 </div>
-                <div className="font-display mt-1.5 text-2xl font-extrabold text-[#1C1C1E] dark:text-white">
-                  {summary.conceptChecksAnswered}
-                </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[#10B981] transition-all"
-                    style={{ width: `${Math.min(100, Math.round((summary.conceptChecksAnswered / 60) * 100))}%` }}
-                  />
-                </div>
-                <div className="mt-1.5 font-sans text-[11px] text-[#74747B] dark:text-[#A1A1AA]">
-                  True / False checks answered
-                </div>
-              </div>
 
-              <div className="glass-tile p-4">
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
-                  Flashcards Mastered
-                </div>
-                <div className="font-display mt-1.5 text-2xl font-extrabold text-[#1C1C1E] dark:text-white">
-                  {summary.flashcardsMastered}/{summary.flashcardsTotal}
-                </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[#2563EB] transition-all"
-                    style={{
-                      width: `${Math.round((summary.flashcardsMastered / summary.flashcardsTotal) * 100)}%`,
-                    }}
-                  />
-                </div>
-                <div className="mt-1.5 font-sans text-[11px] text-[#74747B] dark:text-[#A1A1AA]">
-                  Leitner Box 3 (Lectures 3–6)
-                </div>
-              </div>
-
-              <div className="glass-tile p-4">
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
-                  Exam Simulator
-                </div>
-                <div className="font-display mt-1.5 text-2xl font-extrabold text-[#1C1C1E] dark:text-white">
-                  {summary.quizCorrect}/{summary.quizTotal}
-                </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[#2563EB] transition-all"
-                    style={{ width: `${Math.round((summary.quizCorrect / summary.quizTotal) * 100)}%` }}
-                  />
-                </div>
-                <div className="mt-1.5 font-sans text-[11px] text-[#74747B] dark:text-[#A1A1AA]">
-                  {summary.quizAnswered > 0
-                    ? `${summary.quizAnswered} attempted so far`
-                    : "Diagnostic ready"}
+                <div className="glass-tile p-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
+                    Concept Checks
+                  </div>
+                  <div className="font-display mt-1.5 text-2xl font-extrabold text-[#1C1C1E] dark:text-white">
+                    {summary.conceptChecksAnswered}
+                  </div>
+                  <div className="mt-1 font-sans text-[11px] text-[#74747B] dark:text-[#A1A1AA]">
+                    Questions answered
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Revision Hub Spotlight Banner */}
-        <section className="glass-panel border-l-4 border-l-[#2563EB] p-5">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#2563EB] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-                  Study System
-                </span>
-                <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#93C5FD]">
-                  {summary.studyMasteryPct}% Mastery
-                </span>
-              </div>
-              <h2 className="font-display mt-2 text-lg font-bold text-[#1C1C1E] dark:text-white">
-                Revision Hub — Fact-Checked Notes for Lectures 3 to 6
-              </h2>
-              <p className="mt-1 font-sans text-xs leading-relaxed text-[#74747B] dark:text-[#A1A1AA]">
-                Includes the complete textbook-verified comparison table, 7 fixed errata, both filled blank pages
-                (Change of Basis &amp; Nonstandard Bases), spaced flashcards, and the Q2–Q4 exam simulator.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px] text-[#74747B] dark:text-[#A1A1AA]">
-                <span className="rounded bg-[#FAFAF8] px-2 py-0.5 dark:bg-white/10">
-                  Table Reviewed: {summary.studyTableReviewed}/{summary.studyTableCoreTotal}
-                </span>
-                <span className="rounded bg-[#FAFAF8] px-2 py-0.5 dark:bg-white/10">
-                  Flashcards: {summary.flashcardsMastered}/{summary.flashcardsTotal}
-                </span>
-                <span className="rounded bg-[#FAFAF8] px-2 py-0.5 dark:bg-white/10">
-                  Quiz: {summary.quizCorrect}/{summary.quizTotal}
-                </span>
-                <span className="rounded bg-[#FAFAF8] px-2 py-0.5 dark:bg-white/10">
-                  Cheat Sheet: {summary.cheatSheetDone}/{summary.cheatSheetTotal}
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onOpenStudyHub}
-              className="shrink-0 rounded-lg bg-[#2563EB] px-4 py-2.5 font-sans text-xs font-semibold text-white transition hover:bg-[#1D4ED8]"
-            >
-              Enter Revision Hub →
-            </button>
           </div>
         </section>
 
@@ -301,7 +201,7 @@ export function HomeScreen({
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
             {CHAPTERS_META.map((ch) => {
               const chProg = summary.chapters.find((c) => c.id === ch.id)!;
-              const isResumeTarget = resumeMode === "lecture" && resumeChapterId === ch.id;
+              const isResumeTarget = resumeChapterId === ch.id;
 
               return (
                 <button
