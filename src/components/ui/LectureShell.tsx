@@ -168,7 +168,7 @@ export function LectureShell({
      </div>
      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
       <div
-       className="h-full rounded-full bg-[#1C1C1E] transition-all duration-300"
+       className="h-full rounded-full bg-[#10B981] dark:bg-[#34D399] transition-all duration-300"
        style={{ width: `${progressPct}%` }}
       />
      </div>
