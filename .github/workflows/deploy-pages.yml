@@ -29,6 +29,8 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Build static export
         run: npm ci && npm run build
+        env:
+          PAGES_BASE_PATH: /linear-algebra-interactive
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
