@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SECTIONS } from "@/data/chapter3";
 import { SECTIONS_CH4 } from "@/data/chapter4";
 import { SECTIONS_CH6 } from "@/data/chapter6";
@@ -41,6 +41,8 @@ export function LectureShell({
  const current = sections[currentIdx] ?? sections[0];
    // Sub-section progress: every topic anchor inside the chapter's sections counts.
   const [visitedTopics, setVisitedTopics] = useState<readonly string[]>([]);
+  const visitedRef = useRef<readonly string[]>([]);
+  const paneRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     setVisitedTopics(loadProgress().topics ?? []);
   }, []);
@@ -53,16 +55,43 @@ export function LectureShell({
       ? Math.round(((currentIdx + 1) / sections.length) * 100)
       : Math.round((100 * (passedTopics + seenHere)) / totalTopics);
 
- const jumpToTopic = (topicId: string) => {
-  setMobileNavOpen(false);
-  const el = document.getElementById(topicId);
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (!visitedTopics.includes(topicId)) {
-      const next = [...visitedTopics, topicId];
+  // Real-time coverage: a topic counts once it scrolls past the pane's top edge.
+  const markCovered = () => {
+    const pane = paneRef.current;
+    if (!pane) return;
+    const paneTop = pane.getBoundingClientRect().top;
+    const ids = current.topics
+      .map((t) => t.id)
+      .filter((id) => {
+        const el = document.getElementById(id);
+        return !!el && el.getBoundingClientRect().top <= paneTop + 4;
+      });
+    const next = [...new Set([...visitedRef.current, ...ids])];
+    if (next.length !== visitedRef.current.length) {
+      visitedRef.current = next;
       setVisitedTopics(next);
       saveProgress({ topics: next });
     }
- };
+  };
+
+  useEffect(() => {
+    visitedRef.current = loadProgress().topics ?? [];
+    const pane = paneRef.current;
+    const onScroll = () => markCovered();
+    if (pane) pane.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    markCovered();
+    return () => {
+      if (pane) pane.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [current]);
+
+  const jumpToTopic = (topicId: string) => {
+    setMobileNavOpen(false);
+    const el = document.getElementById(topicId);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
  const navContent = (
   <>
@@ -269,7 +298,7 @@ export function LectureShell({
     {/* Dual Frosted Glass Panes */}
     <main className="grid min-w-0 flex-1 grid-cols-1 gap-4 lg:h-full lg:grid-cols-12 lg:overflow-hidden">
      {/* Left: Theory Glass Pane */}
-     <div className="glass-panel thin-scroll min-w-0 p-4 sm:p-6 lg:col-span-6 lg:h-full lg:overflow-y-auto xl:p-8">
+     <div ref={paneRef} className="glass-panel thin-scroll min-w-0 p-4 sm:p-6 lg:col-span-6 lg:h-full lg:overflow-y-auto xl:p-8">
       <div className="mx-auto max-w-2xl">
        {/* Luminous Frosted Section Header */}
        <div className="mb-8 rounded-lg border border-[#E7E7E9] bg-white p-5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
