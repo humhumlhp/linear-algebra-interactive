@@ -1,18 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SECTIONS } from "@/data/chapter3";
 import { SECTIONS_CH4 } from "@/data/chapter4";
 import { SECTIONS_CH6 } from "@/data/chapter6";
 import { setTheme, useTheme } from "@/lib/theme";
 import { FormulaDrawer, type ChapterId } from "./FormulaDrawer";
-import { clearProgress } from "@/lib/progress";
+import { loadProgress, saveProgress } from "@/lib/progress";
 
 export function LectureShell({
  activeChapter,
  activeSection,
  onSelectChapter,
  onSelectSection,
+ onResetProgress,
  leftPane,
  rightPane,
 }: {
@@ -20,6 +21,7 @@ export function LectureShell({
  activeSection: string;
  onSelectChapter: (ch: ChapterId) => void;
  onSelectSection: (id: string) => void;
+ onResetProgress: () => void;
  leftPane: ReactNode;
  rightPane: ReactNode;
 }) {
@@ -37,12 +39,29 @@ export function LectureShell({
     : "Inner Product Spaces";
  const currentIdx = Math.max(0, sections.findIndex((s) => s.id === activeSection));
  const current = sections[currentIdx] ?? sections[0];
- const progressPct = Math.round(((currentIdx + 1) / sections.length) * 100);
+   // Sub-section progress: every topic anchor inside the chapter's sections counts.
+  const [visitedTopics, setVisitedTopics] = useState<readonly string[]>([]);
+  useEffect(() => {
+    setVisitedTopics(loadProgress().topics ?? []);
+  }, []);
+
+  const totalTopics = sections.reduce((n, s) => n + s.topics.length, 0);
+  const passedTopics = sections.slice(0, currentIdx).reduce((n, s) => n + s.topics.length, 0);
+  const seenHere = current.topics.filter((t) => visitedTopics.includes(t.id)).length;
+  const progressPct =
+    totalTopics === 0
+      ? Math.round(((currentIdx + 1) / sections.length) * 100)
+      : Math.round((100 * (passedTopics + seenHere)) / totalTopics);
 
  const jumpToTopic = (topicId: string) => {
   setMobileNavOpen(false);
   const el = document.getElementById(topicId);
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!visitedTopics.includes(topicId)) {
+      const next = [...visitedTopics, topicId];
+      setVisitedTopics(next);
+      saveProgress({ topics: next });
+    }
  };
 
  const navContent = (
@@ -111,10 +130,7 @@ export function LectureShell({
       <span>Progress</span>
       <button
         type="button"
-        onClick={() => {
-          clearProgress();
-          onSelectSection("6.1");
-        }}
+        onClick={onResetProgress}
         className="rounded-full border border-[#E7E7E9] px-2 py-0.5 font-sans text-[10px] font-semibold text-[#74747B] transition hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-white/10 dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
       >
         Reset

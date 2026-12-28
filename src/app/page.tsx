@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { loadProgress, saveProgress } from "@/lib/progress";
+import { clearProgress, loadProgress, saveProgress } from "@/lib/progress";
 import type { SectionId } from "@/data/chapter3";
 import type { Section4Id } from "@/data/chapter4";
 import type { Section6Id } from "@/data/chapter6";
@@ -33,6 +33,7 @@ type AnySectionId = SectionId | Section4Id | Section6Id;
 interface ViewProps {
   onSelectChapter: (ch: ChapterId) => void;
   onSelectSection: (id: string) => void;
+  onResetProgress: () => void;
 }
 
 function makeView(
@@ -40,7 +41,7 @@ function makeView(
   section: AnySectionId,
   useSection: () => { leftPane: React.ReactNode; rightPane: React.ReactNode },
 ) {
-  return function SectionView({ onSelectChapter, onSelectSection }: ViewProps) {
+  return function SectionView({ onSelectChapter, onSelectSection, onResetProgress }: ViewProps) {
     const { leftPane, rightPane } = useSection();
     return (
       <LectureShell
@@ -48,6 +49,7 @@ function makeView(
         activeSection={section}
         onSelectChapter={onSelectChapter}
         onSelectSection={onSelectSection}
+        onResetProgress={onResetProgress}
         leftPane={leftPane}
         rightPane={rightPane}
       />
@@ -87,9 +89,19 @@ export default function Page() {
     if (saved && saved in VIEWS && saved !== section) setSection(saved as AnySectionId);
   }, []);
 
+  const [resetCount, setResetCount] = useState(0);
+
   const selectSection = (id: string) => {
     setSection(id as AnySectionId);
     saveProgress({ section: id });
+  };
+
+  // Reset: wipe stored progress AND remount the view so in-memory state
+  // (visited topics, check answers) clears with it.
+  const handleResetProgress = () => {
+    clearProgress();
+    setSection("6.1");
+    setResetCount((c) => c + 1);
   };
 
   const handleSelectChapter = (ch: ChapterId) => {
@@ -101,8 +113,10 @@ export default function Page() {
   const ActiveView = VIEWS[section];
   return (
     <ActiveView
+      key={resetCount}
       onSelectChapter={handleSelectChapter}
       onSelectSection={selectSection}
+      onResetProgress={handleResetProgress}
     />
   );
 }

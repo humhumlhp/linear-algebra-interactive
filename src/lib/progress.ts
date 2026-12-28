@@ -7,6 +7,8 @@ const KEY = "la-progress-v1";
 export interface ProgressState {
   section?: string;
   answers?: Record<string, Record<string, boolean>>;
+  /** Topic anchors the user has visited (used for sub-section progress). */
+  topics?: string[];
 }
 
 export function loadProgress(): ProgressState {
