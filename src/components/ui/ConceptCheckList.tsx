@@ -13,7 +13,7 @@ export function ConceptCheckList({ items, id }: { items: readonly ConceptCheck[]
  useEffect(() => {
   if (id) {
    const saved = loadCheckAnswers(id);
-   if (Object.keys(saved).length > 0) setAnswers(saved);
+   if (Object.keys(saved).length > 0) queueMicrotask(() => setAnswers(saved));
   }
   hydrated.current = true;
  }, [id]);

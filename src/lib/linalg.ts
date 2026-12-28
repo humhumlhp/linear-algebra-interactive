@@ -630,6 +630,498 @@ export function l2ErrorOnInterval(fn: (x: number) => number, approx: (x: number)
 }
 
 /* ------------------------------------------------------------------ */
+/* Chapter 5 — complex arithmetic, eigenvalues, diagonalization, Markov */
+/* ------------------------------------------------------------------ */
+
+export interface Complex {
+  readonly re: number;
+  readonly im: number;
+}
+
+export type CVec = readonly Complex[];
+
+export const C = (re: number, im = 0): Complex => ({
+  re: Math.abs(re) < 1e-12 ? 0 : re,
+  im: Math.abs(im) < 1e-12 ? 0 : im,
+});
+
+export function cAdd(a: Complex, b: Complex): Complex {
+  return C(a.re + b.re, a.im + b.im);
+}
+
+export function cSub(a: Complex, b: Complex): Complex {
+  return C(a.re - b.re, a.im - b.im);
+}
+
+export function cMul(a: Complex, b: Complex): Complex {
+  return C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+}
+
+export function cDiv(a: Complex, b: Complex): Complex {
+  const denom = b.re * b.re + b.im * b.im;
+  if (denom < EPS) throw new Error("cDiv: division by zero");
+  return C((a.re * b.re + a.im * b.im) / denom, (a.im * b.re - a.re * b.im) / denom);
+}
+
+export function cConj(a: Complex): Complex {
+  return C(a.re, -a.im);
+}
+
+export function cAbs(a: Complex): number {
+  return Math.hypot(a.re, a.im);
+}
+
+export function cArg(a: Complex): number {
+  return Math.atan2(a.im, a.re);
+}
+
+export function cFmt(z: Complex, digits = 2): string {
+  const r = Number(z.re.toFixed(digits));
+  const i = Number(z.im.toFixed(digits));
+  const rr = Object.is(r, -0) ? 0 : r;
+  const ii = Object.is(i, -0) ? 0 : i;
+  if (ii === 0) return `${rr}`;
+  const imPart = Math.abs(ii) === 1 ? "i" : `${Math.abs(ii)}i`;
+  if (rr === 0) return ii < 0 ? `-${imPart}` : imPart;
+  return `${rr} ${ii < 0 ? "-" : "+"} ${imPart}`;
+}
+
+export function cVecAdd(u: CVec, v: CVec): Complex[] {
+  if (u.length !== v.length) throw new DimensionError("cVecAdd", u.length, v.length);
+  return u.map((x, i) => cAdd(x, v[i]));
+}
+
+export function cVecSub(u: CVec, v: CVec): Complex[] {
+  if (u.length !== v.length) throw new DimensionError("cVecSub", u.length, v.length);
+  return u.map((x, i) => cSub(x, v[i]));
+}
+
+export function cVecScale(k: Complex, v: CVec): Complex[] {
+  return v.map((x) => cMul(k, x));
+}
+
+/**
+ * Complex Euclidean inner product (Anton 12th ed., §5.3):
+ *   u · v = u_1 * conj(v_1) + u_2 * conj(v_2) + ... + u_n * conj(v_n)
+ */
+export function cDot(u: CVec, v: CVec): Complex {
+  if (u.length !== v.length) throw new DimensionError("cDot", u.length, v.length);
+  let re = 0;
+  let im = 0;
+  for (let i = 0; i < u.length; i++) {
+    const p = cMul(u[i], cConj(v[i]));
+    re += p.re;
+    im += p.im;
+  }
+  return C(re, im);
+}
+
+/** Complex Euclidean norm ||u|| = sqrt(u · u). */
+export function cNorm(u: CVec): number {
+  return Math.sqrt(u.reduce((acc, z) => acc + z.re * z.re + z.im * z.im, 0));
+}
+
+/** Identity matrix of size n. */
+export function identityMatrix(n: number): number[][] {
+  return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => (i === j ? 1 : 0)));
+}
+
+/** Matrix subtraction A − B. */
+export function matSub(A: Matrix, B: Matrix): number[][] {
+  return A.map((r, i) => r.map((x, j) => x - B[i][j]));
+}
+
+/** Matrix scalar multiple λI − A. */
+export function lambdaIMinusA(lambda: number, A: Matrix): number[][] {
+  return A.map((r, i) => r.map((x, j) => (i === j ? lambda - x : -x)));
+}
+
+/**
+ * Characteristic polynomial p(λ) = det(λI − A) coefficients from highest degree down:
+ *   2×2: [1, -tr(A), det(A)]
+ *   3×3: [1, -tr(A), c1, -det(A)]
+ */
+export function charPolyCoeffs(A: Matrix): number[] {
+  const n = A.length;
+  if (n === 2) {
+    const tr = A[0][0] + A[1][1];
+    const d = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    return [1, -tr, d];
+  }
+  if (n === 3) {
+    const tr = A[0][0] + A[1][1] + A[2][2];
+    const m00 = A[1][1] * A[2][2] - A[1][2] * A[2][1];
+    const m11 = A[0][0] * A[2][2] - A[0][2] * A[2][0];
+    const m22 = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    const c1 = m00 + m11 + m22;
+    const d = det(A);
+    return [1, -tr, c1, -d];
+  }
+  throw new Error(`charPolyCoeffs: only 2×2 and 3×3 supported (got ${n}×${n})`);
+}
+
+/** Evaluate polynomial with coefficients from highest degree down at λ. */
+export function evalPoly(coeffs: readonly number[], lambda: number): number {
+  return coeffs.reduce((acc, c) => acc * lambda + c, 0);
+}
+
+export interface Eigen2x2Result {
+  readonly isComplex: boolean;
+  readonly trace: number;
+  readonly determinant: number;
+  readonly discriminant: number;
+  readonly eigenvalues: readonly [Complex, Complex];
+  readonly realPairs: readonly {
+    readonly lambda: number;
+    readonly algebraicMultiplicity: number;
+    readonly basis: number[][];
+  }[];
+  readonly complexPairs: readonly {
+    readonly lambda: Complex;
+    readonly vector: Complex[];
+  }[];
+}
+
+/** Complete 2×2 eigenvalue and eigenvector solver (real and complex conjugate pairs). */
+export function eigen2x2(A: Matrix): Eigen2x2Result {
+  const a = A[0][0];
+  const b = A[0][1];
+  const c = A[1][0];
+  const d = A[1][1];
+  const trace = a + d;
+  const determinant = a * d - b * c;
+  const discriminant = trace * trace - 4 * determinant;
+
+  if (discriminant < -1e-9) {
+    const re = trace / 2;
+    const im = Math.sqrt(-discriminant) / 2;
+    const l1 = C(re, im);
+    const l2 = C(re, -im);
+    // Solve (λI − A)v = 0: first row is (λ - a, -b), second is (-c, λ - d)
+    const solveComplexVec = (lam: Complex): Complex[] => {
+      const m00 = cSub(lam, C(a));
+      const m01 = C(-b);
+      if (cAbs(m00) > 1e-8 || cAbs(m01) > 1e-8) {
+        return [cSub(C(0), m01), m00];
+      }
+      return [C(1), C(0)];
+    };
+    const v1 = solveComplexVec(l1);
+    const v2 = v1.map(cConj);
+    return {
+      isComplex: true,
+      trace,
+      determinant,
+      discriminant,
+      eigenvalues: [l1, l2],
+      realPairs: [],
+      complexPairs: [
+        { lambda: l1, vector: v1 },
+        { lambda: l2, vector: v2 },
+      ],
+    };
+  }
+
+  const s = Math.sqrt(Math.max(0, discriminant));
+  const r1 = (trace + s) / 2;
+  const r2 = (trace - s) / 2;
+  const distinct = Math.abs(r1 - r2) > 1e-7;
+  const realPairs = distinct
+    ? [
+        { lambda: r1, algebraicMultiplicity: 1, basis: nullSpaceBasis(lambdaIMinusA(r1, A)) },
+        { lambda: r2, algebraicMultiplicity: 1, basis: nullSpaceBasis(lambdaIMinusA(r2, A)) },
+      ]
+    : [{ lambda: r1, algebraicMultiplicity: 2, basis: nullSpaceBasis(lambdaIMinusA(r1, A)) }];
+
+  return {
+    isComplex: false,
+    trace,
+    determinant,
+    discriminant,
+    eigenvalues: [C(r1), C(r2)],
+    realPairs,
+    complexPairs: [],
+  };
+}
+
+/** Find all roots (real and complex) of a monic cubic λ³ + bλ² + cλ + d = 0 via depressed cubic / Cardano. */
+export function solveMonicCubic(b: number, c: number, d: number): Complex[] {
+  const p = c - (b * b) / 3;
+  const q = (2 * b * b * b) / 27 - (b * c) / 3 + d;
+  const disc = (q * q) / 4 + (p * p * p) / 27;
+  const shift = -b / 3;
+
+  if (disc > 1e-9) {
+    // 1 real root, 2 complex conjugate roots
+    const sd = Math.sqrt(disc);
+    const u = Math.cbrt(-q / 2 + sd);
+    const v = Math.cbrt(-q / 2 - sd);
+    const r1 = u + v + shift;
+    const re = -(u + v) / 2 + shift;
+    const im = (Math.sqrt(3) * (u - v)) / 2;
+    return [C(r1), C(re, Math.abs(im)), C(re, -Math.abs(im))];
+  }
+
+  if (Math.abs(disc) <= 1e-9) {
+    // Multiple real roots
+    if (Math.abs(p) <= 1e-9 && Math.abs(q) <= 1e-9) {
+      return [C(shift), C(shift), C(shift)];
+    }
+    const u = Math.cbrt(-q / 2);
+    const r1 = 2 * u + shift;
+    const r2 = -u + shift;
+    return [C(r1), C(r2), C(r2)].sort((x, y) => y.re - x.re);
+  }
+
+  // 3 distinct real roots (trigonometric form)
+  const r = Math.sqrt((-p * p * p) / 27);
+  const phi = Math.acos(clamp(-q / (2 * r), -1, 1));
+  const m = 2 * Math.cbrt(r);
+  const roots = [
+    m * Math.cos(phi / 3) + shift,
+    m * Math.cos((phi + 2 * Math.PI) / 3) + shift,
+    m * Math.cos((phi + 4 * Math.PI) / 3) + shift,
+  ].sort((x, y) => y - x);
+  return roots.map((x) => C(x));
+}
+
+export interface EigenGroup {
+  readonly lambda: number;
+  readonly algebraicMultiplicity: number;
+  readonly geometricMultiplicity: number;
+  readonly basis: number[][];
+}
+
+export interface Eigen3x3Result {
+  readonly coeffs: number[];
+  readonly roots: Complex[];
+  readonly hasComplexRoots: boolean;
+  readonly realGroups: EigenGroup[];
+}
+
+/** Complete 3×3 eigenvalue & eigenspace solver (supports repeated eigenvalues and defective matrices). */
+export function eigen3x3(A: Matrix): Eigen3x3Result {
+  const coeffs = charPolyCoeffs(A);
+  const roots = solveMonicCubic(coeffs[1], coeffs[2], coeffs[3]);
+  const hasComplexRoots = roots.some((r) => Math.abs(r.im) > 1e-6);
+
+  // Cluster real roots within tolerance 1e-4 to detect algebraic multiplicity accurately
+  const realVals = roots.filter((r) => Math.abs(r.im) <= 1e-6).map((r) => r.re);
+  const clusters: { sum: number; count: number }[] = [];
+  for (const val of realVals) {
+    const found = clusters.find((cl) => Math.abs(cl.sum / cl.count - val) < 1e-3);
+    if (found) {
+      found.sum += val;
+      found.count += 1;
+    } else {
+      clusters.push({ sum: val, count: 1 });
+    }
+  }
+
+  const realGroups: EigenGroup[] = clusters.map((cl) => {
+    const raw = cl.sum / cl.count;
+    // Snap near-integers cleanly (e.g. 2.00000001 -> 2) for exact null-space basis
+    const snapped = Math.abs(raw - Math.round(raw)) < 1e-5 ? Math.round(raw) : raw;
+    const basis = nullSpaceBasis(lambdaIMinusA(snapped, A));
+    return {
+      lambda: snapped,
+      algebraicMultiplicity: cl.count,
+      geometricMultiplicity: basis.length,
+      basis,
+    };
+  });
+
+  return { coeffs, roots, hasComplexRoots, realGroups };
+}
+
+export interface DiagonalizationResult {
+  readonly diagonalizable: boolean;
+  readonly reason: string;
+  readonly groups: EigenGroup[];
+  readonly P: number[][] | null;
+  readonly D: number[][] | null;
+  readonly Pinv: number[][] | null;
+}
+
+/** Attempt real diagonalization A = P D P⁻¹ for a 2×2 or 3×3 matrix (Theorems 5.2.1–5.2.2). */
+export function diagonalize(A: Matrix): DiagonalizationResult {
+  const n = A.length;
+  let groups: EigenGroup[] = [];
+
+  if (n === 2) {
+    const e = eigen2x2(A);
+    if (e.isComplex) {
+      return {
+        diagonalizable: false,
+        reason: "Complex conjugate eigenvalues — not diagonalizable over R.",
+        groups: [],
+        P: null,
+        D: null,
+        Pinv: null,
+      };
+    }
+    groups = e.realPairs.map((p) => ({
+      lambda: p.lambda,
+      algebraicMultiplicity: p.algebraicMultiplicity,
+      geometricMultiplicity: p.basis.length,
+      basis: p.basis,
+    }));
+  } else if (n === 3) {
+    const e = eigen3x3(A);
+    if (e.hasComplexRoots) {
+      return {
+        diagonalizable: false,
+        reason: "Has complex eigenvalues — not diagonalizable over R.",
+        groups: e.realGroups,
+        P: null,
+        D: null,
+        Pinv: null,
+      };
+    }
+    groups = e.realGroups;
+  } else {
+    throw new Error(`diagonalize: only 2×2 and 3×3 supported (got ${n}×${n})`);
+  }
+
+  const cols: number[][] = [];
+  const diagVals: number[] = [];
+  for (const g of groups) {
+    for (const v of g.basis) {
+      cols.push(v);
+      diagVals.push(g.lambda);
+    }
+  }
+
+  if (cols.length < n) {
+    return {
+      diagonalizable: false,
+      reason: `Defective matrix: found only ${cols.length} linearly independent eigenvector(s), need ${n} (geometric multiplicity < algebraic multiplicity).`,
+      groups,
+      P: null,
+      D: null,
+      Pinv: null,
+    };
+  }
+
+  const P = transpose(cols.slice(0, n));
+  const Pinv = matInv(P);
+  if (!Pinv) {
+    return {
+      diagonalizable: false,
+      reason: "Eigenvector matrix P is singular (det(P) = 0).",
+      groups,
+      P,
+      D: null,
+      Pinv: null,
+    };
+  }
+
+  const D = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (__, j) => (i === j ? diagVals[i] : 0)),
+  );
+  return {
+    diagonalizable: true,
+    reason: `Diagonalizable: ${n} linearly independent eigenvectors with det(P) = ${fmt(det(P), 2)} ≠ 0.`,
+    groups,
+    P,
+    D,
+    Pinv,
+  };
+}
+
+/** Direct repeated matrix multiplication A^k (k >= 0). */
+export function matPowDirect(A: Matrix, k: number): number[][] {
+  const n = A.length;
+  let res = identityMatrix(n);
+  const M = A.map((r) => [...r]);
+  for (let i = 0; i < k; i++) res = matMul(res, M);
+  return res;
+}
+
+/** Fast matrix power via diagonalization: A^k = P D^k P⁻¹ (§5.2 Formula 3). */
+export function matPowDiag(P: Matrix, D: Matrix, Pinv: Matrix, k: number): number[][] {
+  const n = D.length;
+  const Dk = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (__, j) => (i === j ? Math.pow(D[i][i], k) : 0)),
+  );
+  return matMul(matMul(P, Dk), Pinv);
+}
+
+/**
+ * Evaluate exact solution y(t) = P e^{Dt} P⁻¹ y(0) of y' = A y for a diagonalizable matrix A (§5.4).
+ */
+export function solveOdeDiagonalizable(
+  A: Matrix,
+  y0: Vec,
+): {
+  diagonalizable: boolean;
+  P: number[][] | null;
+  D: number[][] | null;
+  c: number[] | null;
+  evalAt: (t: number) => number[];
+} {
+  const diag = diagonalize(A);
+  if (!diag.diagonalizable || !diag.P || !diag.D || !diag.Pinv) {
+    return { diagonalizable: false, P: null, D: null, c: null, evalAt: () => [...y0] };
+  }
+  const c = matVec(diag.Pinv, y0);
+  const P = diag.P;
+  const D = diag.D;
+  const evalAt = (t: number) => {
+    const u = c.map((ci, i) => ci * Math.exp(D[i][i] * t));
+    return matVec(P, u);
+  };
+  return { diagonalizable: true, P, D, c, evalAt };
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 5.5 — Markov Chains                                          */
+/* ------------------------------------------------------------------ */
+
+/** Advance state vector by one step: x(k+1) = P x(k). */
+export function markovStep(P: Matrix, x: Vec): number[] {
+  return matVec(P, x);
+}
+
+/** Compute trajectory [x(0), x(1), ..., x(steps)] of a Markov chain. */
+export function markovTrajectory(P: Matrix, x0: Vec, steps: number): number[][] {
+  const out: number[][] = [[...x0]];
+  let cur = [...x0];
+  for (let k = 0; k < steps; k++) {
+    cur = markovStep(P, cur);
+    out.push(cur);
+  }
+  return out;
+}
+
+/** Check whether a column-stochastic matrix P is regular (some power P^m has all strictly positive entries). */
+export function isRegularStochastic(P: Matrix, maxPower = 12): boolean {
+  let Pk = P.map((r) => [...r]);
+  for (let m = 1; m <= maxPower; m++) {
+    if (Pk.every((row) => row.every((v) => v > 1e-9))) return true;
+    Pk = matMul(Pk, P);
+  }
+  return false;
+}
+
+/**
+ * Compute unique steady-state probability vector q solving (I − P)q = 0 with Σ q_i = 1 (Theorem 5.5.1).
+ * Returns null if the 1-eigenspace is not 1-dimensional or has non-positive sum.
+ */
+export function markovSteadyState(P: Matrix): number[] | null {
+  const n = P.length;
+  const IminusP = matSub(identityMatrix(n), P);
+  const basis = nullSpaceBasis(IminusP);
+  if (basis.length !== 1) return null;
+  const raw = basis[0];
+  const s = raw.reduce((acc, x) => acc + x, 0);
+  if (Math.abs(s) < EPS) return null;
+  const q = raw.map((x) => x / s);
+  if (q.some((x) => x < -1e-7)) return null;
+  return q.map((x) => (Math.abs(x) < 1e-12 ? 0 : x));
+}
+
+/* ------------------------------------------------------------------ */
 /* Helpers                                                               */
 /* ------------------------------------------------------------------ */
 

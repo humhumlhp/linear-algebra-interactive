@@ -1,20 +1,39 @@
 "use client";
 
-/** Client-side progress store (localStorage). Versioned key so stale shapes never
- * leak in: anything not written under this exact key is treated as absent. */
-const KEY = "la-progress-v1";
+/**
+ * Client-side progress & UI preference cache (localStorage).
+ * Persists active section, last visited section per chapter, per-section scroll progress (0..1),
+ * visited topics, concept-check answers, and sidebar open/closed preference.
+ */
+const KEY = "la-progress-v2";
+const LEGACY_KEY = "la-progress-v1";
 
 export interface ProgressState {
   section?: string;
+  /** Last opened section id for each chapter ("3", "4", "5", "6"). */
+  lastSectionByChapter?: Record<string, string>;
+  /** Maximum scroll completion ratio (0..1) reached in each section id. */
+  sectionProgress?: Record<string, number>;
+  /** Concept-check answers keyed by section check id. */
   answers?: Record<string, Record<string, boolean>>;
-  /** Topic anchors the user has visited (used for sub-section progress). */
+  /** Topic anchors the user has scrolled into view. */
   topics?: string[];
+  /** Persisted desktop sidebar open/closed state. */
+  sidebarOpen?: boolean;
 }
 
 export function loadProgress(): ProgressState {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as ProgressState) : {};
+    if (raw) return JSON.parse(raw) as ProgressState;
+    // Migrate legacy v1 cache if present
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy) as ProgressState;
+      localStorage.setItem(KEY, JSON.stringify(parsed));
+      return parsed;
+    }
+    return {};
   } catch {
     return {};
   }
@@ -23,11 +42,32 @@ export function loadProgress(): ProgressState {
 export function saveProgress(patch: Partial<ProgressState>): void {
   try {
     const current = loadProgress();
-    const merged = { ...current, ...patch };
+    const merged: ProgressState = {
+      ...current,
+      ...patch,
+      lastSectionByChapter: patch.lastSectionByChapter
+        ? { ...(current.lastSectionByChapter ?? {}), ...patch.lastSectionByChapter }
+        : current.lastSectionByChapter,
+      sectionProgress: patch.sectionProgress
+        ? { ...(current.sectionProgress ?? {}), ...patch.sectionProgress }
+        : current.sectionProgress,
+    };
     localStorage.setItem(KEY, JSON.stringify(merged));
   } catch {
-    /* storage unavailable (private mode, SSR, quota) — progress simply won't persist */
+    /* storage unavailable (private mode, SSR, quota) */
   }
+}
+
+export function saveSectionScroll(sectionId: string, ratio: number): Record<string, number> {
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const current = loadProgress();
+  const prev = current.sectionProgress?.[sectionId] ?? 0;
+  const nextVal = Math.max(prev, clamped);
+  const nextMap = { ...(current.sectionProgress ?? {}), [sectionId]: nextVal };
+  if (nextVal > prev + 0.004 || (nextVal === 1 && prev < 1)) {
+    saveProgress({ sectionProgress: nextMap });
+  }
+  return nextMap;
 }
 
 export function saveCheckAnswers(checkId: string, answers: Record<string, boolean>): void {
@@ -49,7 +89,13 @@ export function loadCheckAnswers(checkId: string): Record<string, boolean> {
 
 export function clearProgress(): void {
   try {
+    const sidebarOpen = loadProgress().sidebarOpen;
     localStorage.removeItem(KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    // Keep the user's sidebar open/closed preference when resetting study progress
+    if (sidebarOpen !== undefined) {
+      saveProgress({ sidebarOpen });
+    }
   } catch {
     /* ignore */
   }

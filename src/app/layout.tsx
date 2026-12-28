@@ -25,9 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chapters 3, 4 & 6 · Linear Algebra — Interactive Lecture",
+  title: "Chapters 3–6 · Elementary Linear Algebra — Interactive Lecture",
   description:
-    "Interactive web lecture for Chapters 3, 4, and 6 of Anton, Rorres & Kaul, Elementary Linear Algebra (12th ed.): Euclidean vector spaces, general vector spaces, and inner product spaces.",
+    "Interactive web lecture for Chapters 3, 4, 5, and 6 of Anton, Rorres & Kaul, Elementary Linear Algebra (12th ed.): Euclidean vector spaces, general vector spaces, eigenvalues and eigenvectors, and inner product spaces.",
 };
 
 export const viewport: Viewport = {

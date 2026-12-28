@@ -1,27 +1,42 @@
 import { describe, expect, it } from "vitest";
 import {
+  C,
   add,
   angleBetween,
   areCoplanar,
+  cAbs,
+  cAdd,
+  cDot,
+  cMul,
+  cNorm,
+  charPolyCoeffs,
   classifyAngle,
   colSpaceBasis,
   coordinatesInBasis,
   cross,
   det,
   det3,
+  diagonalize,
   distance,
   distanceBetweenParallelPlanes,
   dot,
+  eigen2x2,
+  eigen3x3,
   evalFourier,
   fourierCoefficients,
   frobeniusDot,
   gramSchmidt,
   isLinearlyIndependent,
+  isRegularStochastic,
   lagrangeIdentity,
   leastSquares,
   leftNullSpaceBasis,
+  markovSteadyState,
+  markovTrajectory,
   matInv,
   matMul,
+  matPowDiag,
+  matPowDirect,
   matVec,
   norm,
   normSquared,
@@ -40,6 +55,7 @@ import {
   scale,
   simplifySqrt,
   solveLinearSystem,
+  solveOdeDiagonalizable,
   sqrtLatex,
   sub,
   transitionMatrix,
@@ -391,5 +407,124 @@ describe("Chapter 6 — inner products, Gram–Schmidt, QR, least squares & Four
     expect(fc.b[0]).toBeCloseTo(-2, 2);
     expect(fc.b[1]).toBeCloseTo(-1, 2);
     expect(evalFourier(fc, Math.PI)).toBeCloseTo(Math.PI, 1);
+  });
+});
+
+describe("Chapter 5 — eigenvalues, diagonalization, complex spaces, ODEs & Markov chains", () => {
+  it("finds 2×2 eigenvalues & eigenvectors for §5.1 Ex. 2", () => {
+    const A = [
+      [3, 0],
+      [8, -1],
+    ];
+    expect(charPolyCoeffs(A)).toEqual([1, -2, -3]);
+    const e = eigen2x2(A);
+    expect(e.isComplex).toBe(false);
+    expect(e.eigenvalues[0].re).toBeCloseTo(3);
+    expect(e.eigenvalues[1].re).toBeCloseTo(-1);
+    expect(e.realPairs).toHaveLength(2);
+  });
+
+  it("diagonalizes §5.2 Ex. 1, computes fast powers (Ex. 6), and detects defective Ex. 2", () => {
+    const A = [
+      [0, 0, -2],
+      [1, 2, 1],
+      [1, 0, 3],
+    ];
+    const e3 = eigen3x3(A);
+    expect(e3.hasComplexRoots).toBe(false);
+    const diag = diagonalize(A);
+    expect(diag.diagonalizable).toBe(true);
+    expect(diag.P).not.toBeNull();
+    expect(diag.D).not.toBeNull();
+    expect(diag.Pinv).not.toBeNull();
+
+    // Verify AP = PD
+    const AP = matMul(A, diag.P!);
+    const PD = matMul(diag.P!, diag.D!);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) expect(AP[i][j]).toBeCloseTo(PD[i][j]);
+
+    // Verify A^13 direct vs PD^13P^-1
+    const direct = matPowDirect(A, 13);
+    const fast = matPowDiag(diag.P!, diag.D!, diag.Pinv!, 13);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) expect(fast[i][j]).toBeCloseTo(direct[i][j], 4);
+
+    // Defective matrix (§5.2 Ex. 2)
+    const defective = [
+      [1, 0, 0],
+      [1, 2, 0],
+      [-3, 5, 2],
+    ];
+    expect(diagonalize(defective).diagonalizable).toBe(false);
+  });
+
+  it("computes complex inner product (§5.3 Ex. 2) and complex conjugate eigenvalues (Ex. 3)", () => {
+    const u = [C(1, 1), C(0, 1), C(3, -1)];
+    const v = [C(1, 1), C(2, 0), C(0, 4)];
+    const uv = cDot(u, v);
+    expect(uv.re).toBeCloseTo(-2);
+    expect(uv.im).toBeCloseTo(-10);
+    expect(cNorm(u)).toBeCloseTo(Math.sqrt(13));
+    expect(cNorm(v)).toBeCloseTo(Math.sqrt(22));
+    expect(cAbs(cAdd(C(3, 0), cMul(C(0, 4), C(1, 0))))).toBeCloseTo(5);
+
+    const A = [
+      [-2, -1],
+      [5, 2],
+    ];
+    const e = eigen2x2(A);
+    expect(e.isComplex).toBe(true);
+    expect(e.eigenvalues[0].re).toBeCloseTo(0);
+    expect(e.eigenvalues[0].im).toBeCloseTo(1);
+    expect(e.eigenvalues[1].im).toBeCloseTo(-1);
+  });
+
+  it("solves coupled ODE y' = Ay via diagonalization (§5.4 Ex. 2)", () => {
+    const A = [
+      [1, 1],
+      [4, -2],
+    ];
+    const ode = solveOdeDiagonalizable(A, [1, 6]);
+    expect(ode.diagonalizable).toBe(true);
+    // y(0) = (1, 6)
+    const y0 = ode.evalAt(0);
+    expect(y0[0]).toBeCloseTo(1);
+    expect(y0[1]).toBeCloseTo(6);
+    // Exact solution: y1(t) = 2e^(2t) - e^(-3t), y2(t) = 2e^(2t) + 4e^(-3t)
+    const y1 = ode.evalAt(1);
+    expect(y1[0]).toBeCloseTo(2 * Math.exp(2) - Math.exp(-3));
+    expect(y1[1]).toBeCloseTo(2 * Math.exp(2) + 4 * Math.exp(-3));
+  });
+
+  it("computes Markov steady states and detects non-regular periodic chains (§5.5 Ex. 6–9)", () => {
+    const P2 = [
+      [0.8, 0.1],
+      [0.2, 0.9],
+    ];
+    expect(isRegularStochastic(P2)).toBe(true);
+    const q2 = markovSteadyState(P2);
+    expect(q2).not.toBeNull();
+    expect(q2![0]).toBeCloseTo(1 / 3);
+    expect(q2![1]).toBeCloseTo(2 / 3);
+
+    const traj = markovTrajectory(P2, [1, 0], 30);
+    expect(traj[30][0]).toBeCloseTo(1 / 3, 3);
+    expect(traj[30][1]).toBeCloseTo(2 / 3, 3);
+
+    const P3 = [
+      [0.5, 0.4, 0.6],
+      [0.2, 0.2, 0.3],
+      [0.3, 0.4, 0.1],
+    ];
+    expect(isRegularStochastic(P3)).toBe(true);
+    const q3 = markovSteadyState(P3);
+    expect(q3).not.toBeNull();
+    expect(q3![0] + q3![1] + q3![2]).toBeCloseTo(1);
+    expect(vecApproxEqual(matVec(P3, q3!), q3!)).toBe(true);
+
+    const periodic = [
+      [0, 1],
+      [1, 0],
+    ];
+    expect(isRegularStochastic(periodic)).toBe(false);
   });
 });

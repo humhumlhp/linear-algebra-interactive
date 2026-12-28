@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { FORMULAS, SECTIONS } from "@/data/chapter3";
 import { FORMULAS_CH4, SECTIONS_CH4 } from "@/data/chapter4";
+import { FORMULAS_CH5, SECTIONS_CH5 } from "@/data/chapter5";
 import { FORMULAS_CH6, SECTIONS_CH6 } from "@/data/chapter6";
 import { Tex } from "@/components/math/Tex";
 
-export type ChapterId = "3" | "4" | "6";
+export type ChapterId = "3" | "4" | "5" | "6";
 
 export function FormulaDrawer({
  open,
@@ -25,8 +26,22 @@ export function FormulaDrawer({
 
  if (!open) return null;
 
- const sections = chapterTab === "3" ? SECTIONS : chapterTab === "4" ? SECTIONS_CH4 : SECTIONS_CH6;
- const allGroups = chapterTab === "3" ? FORMULAS : chapterTab === "4" ? FORMULAS_CH4 : FORMULAS_CH6;
+ const sections =
+  chapterTab === "3"
+   ? SECTIONS
+   : chapterTab === "4"
+    ? SECTIONS_CH4
+    : chapterTab === "5"
+     ? SECTIONS_CH5
+     : SECTIONS_CH6;
+ const allGroups =
+  chapterTab === "3"
+   ? FORMULAS
+   : chapterTab === "4"
+    ? FORMULAS_CH4
+    : chapterTab === "5"
+     ? FORMULAS_CH5
+     : FORMULAS_CH6;
 
  const q = query.trim().toLowerCase();
  const groups = allGroups
@@ -74,7 +89,7 @@ export function FormulaDrawer({
 
     <div className="space-y-3 border-b border-[#E7E7E9] bg-white px-5 py-3.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
      <div className="flex flex-wrap items-center gap-2">
-      {(["3", "4", "6"] as const).map((ch) => (
+      {(["3", "4", "5", "6"] as const).map((ch) => (
        <button
         key={ch}
         type="button"
@@ -88,7 +103,7 @@ export function FormulaDrawer({
           : "border border-[#74747B]/35 bg-[#FAFAF8] text-[#1C1C1E] hover:border-[#1C1C1E] dark:bg-[#18181B] dark:text-[#F4F4F5]"
         }`}
        >
-        Ch. {ch}: {ch === "3" ? "Euclidean" : ch === "4" ? "Vector Spaces" : "Inner Products"}
+        Ch. {ch}: {ch === "3" ? "Euclidean" : ch === "4" ? "Vector Spaces" : ch === "5" ? "Eigenvalues" : "Inner Products"}
        </button>
       ))}
      </div>

@@ -3,14 +3,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SECTIONS } from "@/data/chapter3";
 import { SECTIONS_CH4 } from "@/data/chapter4";
+import { SECTIONS_CH5 } from "@/data/chapter5";
 import { SECTIONS_CH6 } from "@/data/chapter6";
 import { setTheme, useTheme } from "@/lib/theme";
 import { FormulaDrawer, type ChapterId } from "./FormulaDrawer";
-import { loadProgress, saveProgress } from "@/lib/progress";
+import { loadProgress, saveProgress, saveSectionScroll } from "@/lib/progress";
 
 export function LectureShell({
  activeChapter,
  activeSection,
+ sidebarOpen,
+ onToggleSidebar,
  onSelectChapter,
  onSelectSection,
  onResetProgress,
@@ -19,71 +22,111 @@ export function LectureShell({
 }: {
  activeChapter: ChapterId;
  activeSection: string;
+ sidebarOpen: boolean;
+ onToggleSidebar: () => void;
  onSelectChapter: (ch: ChapterId) => void;
  onSelectSection: (id: string) => void;
  onResetProgress: () => void;
  leftPane: ReactNode;
  rightPane: ReactNode;
 }) {
- const [sidebarOpen, setSidebarOpen] = useState(true);
  const [mobileNavOpen, setMobileNavOpen] = useState(false);
  const [drawerOpen, setDrawerOpen] = useState(false);
  const theme = useTheme();
 
- const sections = activeChapter === "3" ? SECTIONS : activeChapter === "4" ? SECTIONS_CH4 : SECTIONS_CH6;
+ const sections =
+  activeChapter === "3"
+   ? SECTIONS
+   : activeChapter === "4"
+    ? SECTIONS_CH4
+    : activeChapter === "5"
+     ? SECTIONS_CH5
+     : SECTIONS_CH6;
  const chapterTitle =
   activeChapter === "3"
    ? "Euclidean Vector Spaces"
    : activeChapter === "4"
     ? "General Vector Spaces"
-    : "Inner Product Spaces";
+    : activeChapter === "5"
+     ? "Eigenvalues and Eigenvectors"
+     : "Inner Product Spaces";
  const currentIdx = Math.max(0, sections.findIndex((s) => s.id === activeSection));
  const current = sections[currentIdx] ?? sections[0];
-   // Sub-section progress: every topic anchor inside the chapter's sections counts.
-  const [visitedTopics, setVisitedTopics] = useState<readonly string[]>([]);
-  const visitedRef = useRef<readonly string[]>([]);
+  // Per-chapter progress: average of each section's max scroll completion (0..1), totaling 100% per chapter.
+  const [sectionProgress, setSectionProgress] = useState<Record<string, number>>({});
   const paneRef = useRef<HTMLDivElement | null>(null);
+  const visitedRef = useRef<readonly string[]>([]);
+
   useEffect(() => {
-    setVisitedTopics(loadProgress().topics ?? []);
+    const saved = loadProgress();
+    visitedRef.current = saved.topics ?? [];
+    queueMicrotask(() => setSectionProgress(saved.sectionProgress ?? {}));
   }, []);
 
-  const totalTopics = sections.reduce((n, s) => n + s.topics.length, 0);
-  const passedTopics = sections.slice(0, currentIdx).reduce((n, s) => n + s.topics.length, 0);
-  const seenHere = current.topics.filter((t) => visitedTopics.includes(t.id)).length;
-  const progressPct =
-    totalTopics === 0
-      ? Math.round(((currentIdx + 1) / sections.length) * 100)
-      : Math.round((100 * (passedTopics + seenHere)) / totalTopics);
+  const chapterTotal = sections.reduce((acc, s) => acc + (sectionProgress[s.id] ?? 0), 0);
+  const progressPct = sections.length > 0 ? Math.min(100, Math.round((chapterTotal / sections.length) * 100)) : 0;
 
-  // Real-time coverage: a topic counts once it scrolls past the pane's top edge.
-  const markCovered = () => {
-    const pane = paneRef.current;
-    if (!pane) return;
-    const paneTop = pane.getBoundingClientRect().top;
-    const ids = current.topics
-      .map((t) => t.id)
-      .filter((id) => {
-        const el = document.getElementById(id);
-        return !!el && el.getBoundingClientRect().top <= paneTop + 4;
-      });
-    const next = [...new Set([...visitedRef.current, ...ids])];
-    if (next.length !== visitedRef.current.length) {
-      visitedRef.current = next;
-      setVisitedTopics(next);
-      saveProgress({ topics: next });
-    }
-  };
-
+  // Real-time scroll tracking on both the desktop theory pane and mobile window scroll.
   useEffect(() => {
-    visitedRef.current = loadProgress().topics ?? [];
     const pane = paneRef.current;
-    const onScroll = () => markCovered();
-    if (pane) pane.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    markCovered();
+
+    const updateScrollProgress = () => {
+      let ratio = 0;
+      const isDesktopPaneScroll = pane && pane.scrollHeight > pane.clientHeight + 4;
+      if (isDesktopPaneScroll) {
+        const maxScroll = pane.scrollHeight - pane.clientHeight;
+        ratio =
+          pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 24
+            ? 1
+            : Math.max(0, Math.min(1, pane.scrollTop / maxScroll));
+      } else {
+        const doc = document.documentElement;
+        const maxScroll = doc.scrollHeight - window.innerHeight;
+        if (maxScroll <= 24) {
+          ratio = 1;
+        } else {
+          ratio =
+            window.scrollY + window.innerHeight >= doc.scrollHeight - 24
+              ? 1
+              : Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        }
+      }
+
+      // Give a small initial credit once the user opens a section and starts reading
+      const effectiveRatio = Math.max(ratio, 0.05);
+      setSectionProgress((prev) => {
+        const oldVal = prev[current.id] ?? 0;
+        const nextVal = Math.max(oldVal, effectiveRatio);
+        if (nextVal <= oldVal + 0.004 && !(nextVal === 1 && oldVal < 1)) return prev;
+        saveSectionScroll(current.id, nextVal);
+        return { ...prev, [current.id]: nextVal };
+      });
+
+      // Also record visible topic anchors in client cache
+      const viewportBottom = isDesktopPaneScroll && pane ? pane.getBoundingClientRect().bottom : window.innerHeight;
+      const ids = current.topics
+        .map((t) => t.id)
+        .filter((id) => {
+          if (effectiveRatio >= 0.99) return true;
+          const el = document.getElementById(id);
+          return !!el && el.getBoundingClientRect().top <= viewportBottom - 40;
+        });
+      const nextTopics = [...new Set([...visitedRef.current, ...ids])];
+      if (nextTopics.length !== visitedRef.current.length) {
+        visitedRef.current = nextTopics;
+        saveProgress({ topics: nextTopics });
+      }
+    };
+
+    if (pane) pane.addEventListener("scroll", updateScrollProgress, { passive: true });
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+    window.addEventListener("resize", updateScrollProgress, { passive: true });
+    const timer = window.setTimeout(updateScrollProgress, 60);
     return () => {
-      if (pane) pane.removeEventListener("scroll", onScroll);
-      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+      if (pane) pane.removeEventListener("scroll", updateScrollProgress);
+      window.removeEventListener("scroll", updateScrollProgress);
+      window.removeEventListener("resize", updateScrollProgress);
     };
   }, [current]);
 
@@ -130,7 +173,12 @@ export function LectureShell({
         >
          {s.id}
         </span>
-        <span className="truncate leading-snug">{s.short}</span>
+        <span className="flex-1 truncate leading-snug">{s.short}</span>
+        {(sectionProgress[s.id] ?? 0) >= 0.99 && (
+         <span className="shrink-0 font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400" title="Completed">
+          ✓
+         </span>
+        )}
        </button>
 
        {active && (
@@ -192,7 +240,7 @@ export function LectureShell({
         if (typeof window !== "undefined" && window.innerWidth < 1024) {
          setMobileNavOpen((o) => !o);
         } else {
-         setSidebarOpen((o) => !o);
+         onToggleSidebar();
         }
        }}
        aria-label="Toggle navigation sidebar"
@@ -209,7 +257,7 @@ export function LectureShell({
 
       {/* Chapter 3 / Chapter 4 Glass Pill Switcher */}
       <div className="flex shrink-0 items-center rounded-xl border border-[#E7E7E9] bg-[#FAFAF8] p-0.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
-       {(["3", "4", "6"] as const).map((ch) => (
+       {(["3", "4", "5", "6"] as const).map((ch) => (
         <button
          key={ch}
          type="button"
