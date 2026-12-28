@@ -1,15 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { clearProgress, loadProgress, saveProgress } from "@/lib/progress";
+import {
+  clearProgress,
+  clearVisitSessionActive,
+  isActiveVisitSession,
+  loadProgress,
+  markVisitSessionActive,
+  saveProgress,
+  type ProgressState,
+} from "@/lib/progress";
 import type { Section1Id } from "@/data/chapter1";
 import type { Section2Id } from "@/data/chapter2";
 import type { SectionId } from "@/data/chapter3";
 import type { Section4Id } from "@/data/chapter4";
 import type { Section5Id } from "@/data/chapter5";
 import type { Section6Id } from "@/data/chapter6";
+import { HomeScreen } from "@/components/home/HomeScreen";
 import { LectureShell } from "@/components/ui/LectureShell";
 import type { ChapterId } from "@/components/ui/FormulaDrawer";
+import { StudyHub } from "@/components/study/StudyHub";
 import { useSection11 } from "@/components/sections/ch1/Section11";
 import { useSection13 } from "@/components/sections/ch1/Section13";
 import { useSection15 } from "@/components/sections/ch1/Section15";
@@ -51,6 +61,8 @@ interface ViewProps {
   onToggleSidebar: () => void;
   onSelectChapter: (ch: ChapterId) => void;
   onSelectSection: (id: string) => void;
+  onOpenStudyHub: () => void;
+  onGoHome: () => void;
   onResetProgress: () => void;
 }
 
@@ -64,6 +76,8 @@ function makeView(
     onToggleSidebar,
     onSelectChapter,
     onSelectSection,
+    onOpenStudyHub,
+    onGoHome,
     onResetProgress,
   }: ViewProps) {
     const { leftPane, rightPane } = useSection();
@@ -75,6 +89,8 @@ function makeView(
         onToggleSidebar={onToggleSidebar}
         onSelectChapter={onSelectChapter}
         onSelectSection={onSelectSection}
+        onOpenStudyHub={onOpenStudyHub}
+        onGoHome={onGoHome}
         onResetProgress={onResetProgress}
         leftPane={leftPane}
         rightPane={rightPane}
@@ -120,19 +136,32 @@ const VIEWS: Record<AnySectionId, React.ComponentType<ViewProps>> = {
 };
 
 export default function Page() {
-  const [section, setSection] = useState<AnySectionId>("5.1");
+  const [hydrated, setHydrated] = useState(false);
+  const [showHome, setShowHome] = useState(true);
+  const [savedProgress, setSavedProgress] = useState<ProgressState>({});
+  const [section, setSection] = useState<AnySectionId>("3.1");
+  const [mode, setMode] = useState<"lecture" | "study">("lecture");
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // Restore saved progress & sidebar preference after mount (client-only: first render must match SSR).
+  // Restore saved progress & decide Home Screen vs. active session on client mount.
+  // - Fresh visit / new tab: sessionStorage has no active flag -> show HomeScreen progress summary.
+  // - Page reload inside course: sessionStorage flag persists -> skip HomeScreen seamlessly.
   useEffect(() => {
     const saved = loadProgress();
+    const inSession = isActiveVisitSession();
     queueMicrotask(() => {
+      setSavedProgress(saved);
       if (saved.section && saved.section in VIEWS) {
-        setSection((prev) => (prev === saved.section ? prev : (saved.section as AnySectionId)));
+        setSection(saved.section as AnySectionId);
+      }
+      if (saved.mode === "lecture" || saved.mode === "study") {
+        setMode(saved.mode);
       }
       if (typeof saved.sidebarOpen === "boolean") {
         setSidebarOpen(saved.sidebarOpen);
       }
+      setShowHome(!inSession);
+      setHydrated(true);
     });
   }, []);
 
@@ -146,26 +175,81 @@ export default function Page() {
     });
   };
 
+  const handleContinueFromHome = () => {
+    markVisitSessionActive();
+    setShowHome(false);
+  };
+
+  const handleGoHome = () => {
+    clearVisitSessionActive();
+    setSavedProgress(loadProgress());
+    setShowHome(true);
+  };
+
   const selectSection = (id: string) => {
+    if (!(id in VIEWS)) return;
     const ch = id.split(".")[0];
+    markVisitSessionActive();
+    setShowHome(false);
+    setMode("lecture");
     setSection(id as AnySectionId);
-    saveProgress({ section: id, lastSectionByChapter: { [ch]: id } });
+    saveProgress({ mode: "lecture", section: id, lastSectionByChapter: { [ch]: id } });
+  };
+
+  const handleOpenStudyHub = () => {
+    markVisitSessionActive();
+    setShowHome(false);
+    setMode("study");
+    saveProgress({ mode: "study" });
   };
 
   // Reset: wipe stored progress AND remount the view so in-memory state
   // (visited topics, section scroll progress, check answers) clears with it.
   const handleResetProgress = () => {
     clearProgress();
+    setSavedProgress({});
+    setMode("lecture");
     setSection("3.1");
     setResetCount((c) => c + 1);
   };
 
   const handleSelectChapter = (ch: ChapterId) => {
-    if (section.startsWith(`${ch}.`)) return;
+    if (!showHome && mode === "lecture" && section.startsWith(`${ch}.`)) return;
     const savedForCh = loadProgress().lastSectionByChapter?.[ch];
     const target = savedForCh && savedForCh in VIEWS ? savedForCh : `${ch}.1`;
     selectSection(target);
   };
+
+  // Prevent a 1-frame flash of the HomeScreen when reloading inside the course.
+  if (!hydrated) {
+    return <div className="min-h-screen bg-[#FAFAF8] dark:bg-[#111113]" />;
+  }
+
+  if (showHome) {
+    return (
+      <HomeScreen
+        key={`home-${resetCount}`}
+        savedProgress={savedProgress}
+        resumeMode={mode}
+        resumeSection={section}
+        onContinue={handleContinueFromHome}
+        onSelectChapter={handleSelectChapter}
+        onOpenStudyHub={handleOpenStudyHub}
+        onResetAll={handleResetProgress}
+      />
+    );
+  }
+
+  if (mode === "study") {
+    return (
+      <StudyHub
+        key={`study-${resetCount}`}
+        onSelectChapter={handleSelectChapter}
+        onOpenSection={selectSection}
+        onGoHome={handleGoHome}
+      />
+    );
+  }
 
   const ActiveView = VIEWS[section];
   return (
@@ -175,6 +259,8 @@ export default function Page() {
       onToggleSidebar={handleToggleSidebar}
       onSelectChapter={handleSelectChapter}
       onSelectSection={selectSection}
+      onOpenStudyHub={handleOpenStudyHub}
+      onGoHome={handleGoHome}
       onResetProgress={handleResetProgress}
     />
   );

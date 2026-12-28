@@ -7,9 +7,10 @@ import { FORMULAS, SECTIONS } from "@/data/chapter3";
 import { FORMULAS_CH4, SECTIONS_CH4 } from "@/data/chapter4";
 import { FORMULAS_CH5, SECTIONS_CH5 } from "@/data/chapter5";
 import { FORMULAS_CH6, SECTIONS_CH6 } from "@/data/chapter6";
+import { CHAPTERS_META, type ChapterId } from "@/lib/courseMeta";
 import { Tex } from "@/components/math/Tex";
 
-export type ChapterId = "1" | "2" | "3" | "4" | "5" | "6";
+export type { ChapterId };
 
 export function FormulaDrawer({
  open,
@@ -98,33 +99,22 @@ export function FormulaDrawer({
     </div>
 
     <div className="space-y-3 border-b border-[#E7E7E9] bg-white px-5 py-3.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
-     <div className="flex flex-wrap items-center gap-2">
-      {(["1", "2", "3", "4", "5", "6"] as const).map((ch) => (
+     <div className="flex flex-wrap items-center gap-1.5">
+      {CHAPTERS_META.map((ch) => (
        <button
-        key={ch}
+        key={ch.id}
         type="button"
         onClick={() => {
-         setChapterTab(ch);
+         setChapterTab(ch.id);
          setFilter("all");
         }}
-        className={`rounded-xl px-2.5 py-1 font-sans text-xs font-semibold transition ${
-         chapterTab === ch
-          ? "bg-[#1C1C1E] text-white"
-          : "border border-[#74747B]/35 bg-[#FAFAF8] text-[#1C1C1E] hover:border-[#1C1C1E] dark:bg-[#18181B] dark:text-[#F4F4F5]"
+        className={`rounded-lg px-2.5 py-1 font-sans text-xs font-semibold transition ${
+         chapterTab === ch.id
+          ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
+          : "border border-[#E7E7E9] bg-[#FAFAF8] text-[#1C1C1E] hover:border-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#F4F4F5]"
         }`}
        >
-        Ch.{ch}:{" "}
-        {ch === "1"
-         ? "Systems"
-         : ch === "2"
-          ? "Determinants"
-          : ch === "3"
-           ? "Euclidean"
-           : ch === "4"
-            ? "Spaces"
-            : ch === "5"
-             ? "Eigen"
-             : "Inner Prod"}
+        {ch.label} · {ch.navTitle}
        </button>
       ))}
      </div>

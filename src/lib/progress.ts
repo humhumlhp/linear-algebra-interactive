@@ -7,10 +7,52 @@
  */
 const KEY = "la-progress-v2";
 const LEGACY_KEY = "la-progress-v1";
+const SESSION_ACTIVE_KEY = "la-session-active";
+
+/**
+ * Session-scoped flag (sessionStorage) distinguishing a fresh website visit from an in-session
+ * page reload. Cleared automatically when the tab/browser closes, preserved across reloads.
+ */
+export function isActiveVisitSession(): boolean {
+  try {
+    return sessionStorage.getItem(SESSION_ACTIVE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markVisitSessionActive(): void {
+  try {
+    sessionStorage.setItem(SESSION_ACTIVE_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearVisitSessionActive(): void {
+  try {
+    sessionStorage.removeItem(SESSION_ACTIVE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export interface StudyHubProgress {
+  /** Leitner mastery box per flashcard id: 0 = new/again, 1 = learning, 2 = good, 3 = mastered. */
+  flashcardBox?: Record<string, 0 | 1 | 2 | 3>;
+  /** Selected option index per diagnostic quiz question id. */
+  quizAnswers?: Record<string, number>;
+  /** Fact-check table rows marked as reviewed by the user. */
+  reviewedEntries?: Record<string, boolean>;
+  /** A4 cheat-sheet checklist items ticked off by the user. */
+  cheatSheetChecked?: Record<string, boolean>;
+}
 
 export interface ProgressState {
   section?: string;
-  /** Last opened section id for each chapter ("3", "4", "5", "6"). */
+  /** Active top-level workspace mode ("lecture" vs. "study" revision hub). */
+  mode?: "lecture" | "study";
+  /** Last opened section id for each chapter ("1".."6"). */
   lastSectionByChapter?: Record<string, string>;
   /** Maximum scroll completion ratio (0..1) reached in each section id. */
   sectionProgress?: Record<string, number>;
@@ -20,6 +62,8 @@ export interface ProgressState {
   topics?: string[];
   /** Persisted desktop sidebar open/closed state. */
   sidebarOpen?: boolean;
+  /** Persisted Study Hub revision progress (flashcards, quiz, table reviews, cheat sheet). */
+  study?: StudyHubProgress;
 }
 
 export function loadProgress(): ProgressState {
@@ -85,6 +129,47 @@ export function saveCheckAnswers(checkId: string, answers: Record<string, boolea
 
 export function loadCheckAnswers(checkId: string): Record<string, boolean> {
   return loadProgress().answers?.[checkId] ?? {};
+}
+
+export function loadStudyProgress(): StudyHubProgress {
+  return loadProgress().study ?? {};
+}
+
+export function saveStudyProgress(patch: Partial<StudyHubProgress>): void {
+  try {
+    const current = loadProgress();
+    const prevStudy = current.study ?? {};
+    const nextStudy: StudyHubProgress = {
+      ...prevStudy,
+      ...patch,
+      flashcardBox: patch.flashcardBox
+        ? { ...(prevStudy.flashcardBox ?? {}), ...patch.flashcardBox }
+        : prevStudy.flashcardBox,
+      quizAnswers: patch.quizAnswers
+        ? { ...(prevStudy.quizAnswers ?? {}), ...patch.quizAnswers }
+        : prevStudy.quizAnswers,
+      reviewedEntries: patch.reviewedEntries
+        ? { ...(prevStudy.reviewedEntries ?? {}), ...patch.reviewedEntries }
+        : prevStudy.reviewedEntries,
+      cheatSheetChecked: patch.cheatSheetChecked
+        ? { ...(prevStudy.cheatSheetChecked ?? {}), ...patch.cheatSheetChecked }
+        : prevStudy.cheatSheetChecked,
+    };
+    saveProgress({ study: nextStudy });
+  } catch {
+    /* ignore */
+  }
+}
+
+export function resetStudyProgress(): void {
+  try {
+    const current = loadProgress();
+    const { study: _removed, ...rest } = current;
+    void _removed;
+    localStorage.setItem(KEY, JSON.stringify(rest));
+  } catch {
+    /* ignore */
+  }
 }
 
 export function clearProgress(): void {
