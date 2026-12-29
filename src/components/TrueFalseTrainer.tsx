@@ -42,30 +42,30 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
   }).length;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Header & Section Filters */}
-      <div className="glass-panel flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
-        <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
+      <div className="glass-panel flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="max-w-[62ch]">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
             Chapter {chapter} · True / False + Justification Trainer
           </span>
-          <h3 className="font-display mt-0.5 text-lg font-bold text-[#1C1C1E] dark:text-white">
-            Select True or False — AND Pick the Valid Justification
+          <h3 className="font-display mt-2 text-2xl font-bold tracking-tight text-[#1A1A1A] dark:text-white">
+            Select True or False — and Pick the Valid Justification
           </h3>
-          <p className="mt-0.5 font-sans text-xs text-[#74747B] dark:text-[#A1A1AA]">
+          <p className="mt-2 text-left font-sans text-sm leading-[1.6] text-[#555555] dark:text-[#A1A1AA]">
             Full credit requires both the right truth value and the right theorem or counterexample.
           </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <div className="rounded-full border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1 font-mono text-xs font-bold text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-white">
+          <div className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-4 py-2 font-mono text-xs font-bold text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-white">
             {fullyCorrectCount}/{items.length} mastered
           </div>
           {answeredCount > 0 && (
             <button
               type="button"
               onClick={() => setResponses({})}
-              className="rounded-lg border border-[#E7E7E9] bg-white px-3 py-1 font-sans text-xs font-semibold text-[#74747B] hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA]"
+              className="rounded-lg border border-[#E5E5E7] bg-white px-4 py-2 font-sans text-xs font-semibold text-[#555555] transition-all duration-200 hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
             >
               Reset
             </button>
@@ -74,14 +74,14 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
       </div>
 
       {sections.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSectionFilter("ALL")}
-            className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition ${
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all duration-200 ${
               sectionFilter === "ALL"
-                ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                : "border border-[#E7E7E9] bg-white text-[#74747B] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA]"
+                ? "bg-[#1A1A1A] text-white dark:bg-white dark:text-[#111113]"
+                : "border border-[#E5E5E7] bg-white text-[#555555] hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA]"
             }`}
           >
             All Sections ({items.length})
@@ -91,10 +91,10 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
               key={sec}
               type="button"
               onClick={() => setSectionFilter(sec)}
-              className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition ${
+              className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all duration-200 ${
                 sectionFilter === sec
                   ? "bg-[#2563EB] text-white"
-                  : "border border-[#E7E7E9] bg-white text-[#74747B] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA]"
+                  : "border border-[#E5E5E7] bg-white text-[#555555] hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA]"
               }`}
             >
               Section {sec}
@@ -104,7 +104,7 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
       )}
 
       {/* Question Cards */}
-      <div className="space-y-3.5">
+      <div className="space-y-6">
         {visibleItems.map((item, idx) => {
           const resp = responses[item.id] ?? {};
           const hasVerdict = resp.verdict !== undefined;
@@ -115,7 +115,7 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
           const allRight = isComplete && verdictRight && justRight;
 
           return (
-            <article key={item.id} className="glass-panel p-4 sm:p-5">
+            <article key={item.id} className="glass-panel p-6">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">

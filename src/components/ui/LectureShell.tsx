@@ -180,7 +180,7 @@ export function LectureShell({
     <span className="font-display text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
      Chapter {activeChapter} Modules
     </span>
-    <span className="rounded-full border border-[#74747B]/30 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1C1C1E] dark:border-white/15 dark:bg-white/10 dark:text-[#A1A1AA]">
+    <span className="rounded-md border border-[#E5E5E7] bg-[#FAFAF8] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#A1A1AA]">
      {currentIdx + 1}/{sections.length}
     </span>
    </div>
@@ -246,7 +246,7 @@ export function LectureShell({
       <button
         type="button"
         onClick={onResetProgress}
-        className="rounded-full border border-[#E7E7E9] px-2 py-0.5 font-sans text-[10px] font-semibold text-[#74747B] transition hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-white/10 dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
+        className="rounded-md border border-[#E5E5E7] px-2 py-0.5 font-sans text-[11px] font-semibold text-[#555555] transition-colors duration-200 hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-white/10 dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
       >
         Reset
       </button>
@@ -288,9 +288,9 @@ export function LectureShell({
    />
 
    {/* Per-Chapter Mode Switcher Bar */}
-   <div className="shrink-0 px-2 pt-2 sm:px-4">
-    <div className="glass-panel flex flex-wrap items-center justify-between gap-2 px-3 py-1.5">
-     <div role="tablist" aria-label="Chapter learning modes" className="flex flex-wrap items-center gap-1">
+   <div className="shrink-0 px-4 pt-3 sm:px-6">
+    <div className="glass-panel flex flex-wrap items-center justify-between gap-4 px-4 py-2">
+     <div role="tablist" aria-label="Chapter learning modes" className="flex flex-wrap items-center gap-2">
       {(
        [
         { id: "lesson", label: "Interactive Lesson" },
@@ -305,17 +305,17 @@ export function LectureShell({
         role="tab"
         aria-selected={mode === tab.id}
         onClick={() => setMode(tab.id)}
-        className={`rounded-lg px-3 py-1.5 font-sans text-xs font-semibold transition ${
+        className={`rounded-lg px-4 py-2 font-sans text-xs font-semibold transition-all duration-200 ${
          mode === tab.id
-          ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-          : "text-[#74747B] hover:bg-[#FAFAF8] hover:text-[#1C1C1E] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
+          ? "bg-[#1A1A1A] text-white dark:bg-white dark:text-[#111113]"
+          : "text-[#555555] hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
         }`}
        >
         {tab.label}
        </button>
       ))}
      </div>
-     <span className="hidden font-mono text-[11px] text-[#74747B] dark:text-[#A1A1AA] md:inline">
+     <span className="hidden font-mono text-xs text-[#555555] dark:text-[#A1A1AA] md:inline">
       {activeChapterMeta.label} · {mode === "lesson" ? `Section ${current.id}` : mode === "proofs" ? "Theorem Proofs & Parsons Builder" : mode === "practice" ? "True/False + Computational Drills" : "In-Browser Matrix Console"}
      </span>
     </div>
@@ -338,7 +338,7 @@ export function LectureShell({
 
    {/* Main Frosted Glass Workspace */}
    {mode === "lesson" ? (
-    <div className="flex min-h-0 flex-1 gap-4 p-2 sm:p-4 lg:overflow-hidden">
+    <div className="flex min-h-0 flex-1 gap-6 p-4 sm:p-6 lg:overflow-hidden">
      {/* Desktop Glass Sidebar */}
      {sidebarOpen && (
       <aside className="glass-panel thin-scroll hidden w-64 shrink-0 flex-col overflow-y-auto p-4 lg:flex">
@@ -346,40 +346,40 @@ export function LectureShell({
       </aside>
      )}
 
-     {/* Dual Frosted Glass Panes */}
-     <main className="grid min-w-0 flex-1 grid-cols-1 gap-4 lg:h-full lg:grid-cols-12 lg:overflow-hidden">
-      {/* Left: Theory Glass Pane */}
-      <div ref={paneRef} className="glass-panel thin-scroll min-w-0 p-4 sm:p-6 lg:col-span-6 lg:h-full lg:overflow-y-auto xl:p-8">
-       <div className="mx-auto max-w-2xl">
-        {/* Luminous Frosted Section Header */}
-        <div className="mb-8 rounded-lg border border-[#E7E7E9] bg-white p-5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+     {/* Dual Panes */}
+     <main className="grid min-w-0 flex-1 grid-cols-1 gap-6 lg:h-full lg:grid-cols-12 lg:overflow-hidden">
+      {/* Left: Theory Pane */}
+      <div ref={paneRef} className="glass-panel thin-scroll min-w-0 p-6 sm:p-8 lg:col-span-6 lg:h-full lg:overflow-y-auto xl:p-10">
+       <div className="mx-auto max-w-[68ch]">
+        {/* Section Header */}
+        <div className="mb-10 rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-6 dark:border-[#2A2A2E] dark:bg-[#141417]">
          <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1C1C1E] px-3 py-0.5 font-mono text-[11px] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#1C1C1E]">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#1A1A1A] px-3 py-1 font-mono text-xs font-semibold text-white dark:bg-white dark:text-[#111113]">
            Section {current.id}
           </span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
            {current.labs.map((lab) => (
             <span
              key={lab.id}
-             className="rounded-full border border-[#74747B]/30 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#1C1C1E]/75 dark:border-white/15 dark:bg-white/10 dark:text-slate-300"
+             className="rounded-md border border-[#E5E5E7] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#555555] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA]"
             >
              {lab.kind}
             </span>
            ))}
           </div>
          </div>
-         <h2 className="font-display mt-3 text-2xl font-extrabold tracking-tight text-[#1C1C1E] dark:text-white sm:text-[1.7rem]">
+         <h2 className="font-display mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[#1A1A1A] dark:text-white sm:text-4xl">
           {current.title}
          </h2>
-         <p className="mt-1.5 font-sans text-sm leading-relaxed text-[#1C1C1E]/75 dark:text-slate-300">
+         <p className="mt-3 max-w-[62ch] text-left font-sans text-base leading-[1.6] text-[#555555] dark:text-[#A1A1AA]">
           {current.blurb}
          </p>
         </div>
 
         {leftPane}
 
-        {/* Prev / Next Glass Footer */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/10 pt-5 dark:border-white/10">
+        {/* Prev / Next Footer */}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E5E7] pt-6 dark:border-[#2A2A2E]">
          {(() => {
           const prev = currentIdx > 0 ? sections[currentIdx - 1] : null;
           const next = currentIdx < sections.length - 1 ? sections[currentIdx + 1] : null;
@@ -389,9 +389,9 @@ export function LectureShell({
              <button
               type="button"
               onClick={() => onSelectSection(prev.id)}
-              className="rounded-lg border border-[#E7E7E9] bg-white px-3.5 py-2 font-sans text-xs font-semibold text-[#1C1C1E]/85 transition hover:bg-[#FAFAF8] hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8] dark:hover:bg-[#232326]"
+              className="rounded-lg border border-[#E5E5E7] bg-white px-4 py-2.5 font-sans text-xs font-semibold text-[#1A1A1A] transition-all duration-200 hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8] dark:hover:bg-[#232326]"
              >
-              ← §{prev.id} {prev.short}
+              ← Section {prev.id} · {prev.short}
              </button>
             ) : (
              <span />
@@ -400,9 +400,9 @@ export function LectureShell({
              <button
               type="button"
               onClick={() => onSelectSection(next.id)}
-              className="rounded-lg bg-[#1C1C1E] px-4 py-2 font-sans text-xs font-semibold text-[#FFFFFF] transition hover:brightness-110"
+              className="rounded-lg bg-[#2563EB] px-4 py-2.5 font-sans text-xs font-semibold text-white transition-all duration-200 hover:bg-[#1D4ED8]"
              >
-              §{next.id} {next.short} →
+              Section {next.id} · {next.short} →
              </button>
             ) : (
              <span />
@@ -414,25 +414,25 @@ export function LectureShell({
        </div>
       </div>
 
-      {/* Right: Interactive Visualizer Glass Pane */}
-      <div className="glass-panel thin-scroll flex min-h-[520px] min-w-0 flex-col p-3.5 sm:p-5 lg:col-span-6 lg:h-full lg:overflow-y-auto">
+      {/* Right: Interactive Visualizer Pane */}
+      <div className="glass-panel thin-scroll flex min-h-[520px] min-w-0 flex-col p-6 lg:col-span-6 lg:h-full lg:overflow-y-auto">
        {rightPane}
       </div>
      </main>
     </div>
    ) : (
-    <main className="thin-scroll flex-1 overflow-y-auto p-3 sm:p-5">
+    <main className="thin-scroll flex-1 overflow-y-auto p-4 sm:p-8">
      {mode === "proofs" && <ProofLab key={`proofs-${activeChapter}`} chapter={activeChapter} />}
      {mode === "practice" && (
-      <div className="mx-auto max-w-5xl space-y-4">
+      <div className="mx-auto max-w-5xl space-y-6">
        <div className="flex flex-wrap items-center gap-2">
         <button
          type="button"
          onClick={() => setPracticeTab("tf")}
-         className={`rounded-lg px-4 py-2 font-sans text-xs font-semibold transition ${
+         className={`rounded-lg px-4 py-2.5 font-sans text-xs font-semibold transition-all duration-200 ${
           practiceTab === "tf"
-           ? "bg-[#2563EB] text-white"
-           : "border border-[#E7E7E9] bg-white text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]"
+           ? "bg-[#2563EB] text-white shadow-xs"
+           : "border border-[#E5E5E7] bg-white text-[#1A1A1A] hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8] dark:hover:bg-[#232326]"
          }`}
         >
          True / False + Justifications
@@ -440,10 +440,10 @@ export function LectureShell({
         <button
          type="button"
          onClick={() => setPracticeTab("drills")}
-         className={`rounded-lg px-4 py-2 font-sans text-xs font-semibold transition ${
+         className={`rounded-lg px-4 py-2.5 font-sans text-xs font-semibold transition-all duration-200 ${
           practiceTab === "drills"
-           ? "bg-[#2563EB] text-white"
-           : "border border-[#E7E7E9] bg-white text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]"
+           ? "bg-[#2563EB] text-white shadow-xs"
+           : "border border-[#E5E5E7] bg-white text-[#1A1A1A] hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8] dark:hover:bg-[#232326]"
          }`}
         >
          Computational Drills &amp; Solver

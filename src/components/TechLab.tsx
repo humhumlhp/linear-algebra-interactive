@@ -92,32 +92,32 @@ export function TechLab({ chapter }: { chapter: ChapterId }) {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-6xl space-y-6">
       {/* Console Header & Lab Switcher */}
-      <div className="glass-panel p-5">
-        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-          <div>
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
+      <div className="glass-panel p-6 sm:p-8">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="max-w-[64ch]">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
               Working with Technology · In-Browser Matrix Compute Console
             </span>
-            <h2 className="font-display mt-0.5 text-xl font-extrabold tracking-tight text-[#1C1C1E] dark:text-white">
+            <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#1A1A1A] dark:text-white sm:text-3xl">
               {activeMeta.title}
             </h2>
-            <p className="mt-1 font-sans text-xs leading-relaxed text-[#74747B] dark:text-[#A1A1AA]">
+            <p className="mt-2 text-left font-sans text-sm leading-[1.6] text-[#555555] dark:text-[#A1A1AA]">
               {activeMeta.summary}
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap gap-1.5">
+          <div className="flex shrink-0 flex-wrap gap-2">
             {TECH_LABS.map((lab) => (
               <button
                 key={lab.id}
                 type="button"
                 onClick={() => setActiveLab(lab.id)}
-                className={`rounded-lg px-3 py-2 font-mono text-xs font-semibold transition ${
+                className={`rounded-lg px-3 py-2 font-mono text-xs font-semibold transition-all duration-200 ${
                   activeLab === lab.id
-                    ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                    : "border border-[#E7E7E9] bg-[#FAFAF8] text-[#74747B] hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#A1A1AA]"
+                    ? "bg-[#2563EB] text-white shadow-xs"
+                    : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#555555] hover:border-[#1A1A1A]/30 hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#A1A1AA] dark:hover:text-white"
                 }`}
               >
                 {lab.shortTitle}
@@ -131,21 +131,21 @@ export function TechLab({ chapter }: { chapter: ChapterId }) {
       {/* LAB T1: CH 1.5 — BLOCK MATRIX INVERSION (SCHUR COMPLEMENT)       */}
       {/* ================================================================ */}
       {activeLab === "T1" && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="glass-panel space-y-4 p-5 lg:col-span-5">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="glass-panel space-y-4 p-6 lg:col-span-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold text-[#1C1C1E] dark:text-white">
+              <span className="font-mono text-xs font-bold text-[#1A1A1A] dark:text-white">
                 4×4 Partitioned Matrix M = [[A, B], [C, D]]
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {LAB_T1_PRESETS.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setT1Matrix(p.M.map((r) => [...r]))}
-                  className="rounded-full border border-[#E7E7E9] bg-[#FAFAF8] px-2.5 py-1 font-sans text-[11px] font-semibold text-[#1C1C1E] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#D4D4D8]"
+                  className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1 font-sans text-xs font-semibold text-[#1A1A1A] transition-all duration-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#D4D4D8]"
                 >
                   {p.label}
                 </button>
@@ -400,18 +400,18 @@ export function TechLab({ chapter }: { chapter: ChapterId }) {
               <Inline>{"Is $p(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3$ in $\\operatorname{span}\\{p_1, p_2, p_3\\}$? Form the $4\\times 3$ coordinate matrix $A = [[p_1] \\mid [p_2] \\mid [p_3]]$ and test consistency of $A\\mathbf{x} = [p]$."}</Inline>
             </p>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setT3Target([...LAB_T3_POLY_SPAN.p])}
-                className="rounded-full border border-[#E7E7E9] bg-[#FAFAF8] px-2.5 py-1 font-mono text-[11px] font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1 font-mono text-xs font-semibold transition-all duration-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
               >
                 T2: p = 1 + x + x² + x³
               </button>
               <button
                 type="button"
                 onClick={() => setT3Target([...LAB_T3_POLY_SPAN.inSpanTarget])}
-                className="rounded-full border border-[#E7E7E9] bg-[#FAFAF8] px-2.5 py-1 font-mono text-[11px] font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1 font-mono text-xs font-semibold transition-all duration-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
               >
                 T1: 6p₁ + 17p₂ − 9p₃
               </button>

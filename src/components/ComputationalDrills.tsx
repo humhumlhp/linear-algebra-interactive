@@ -1347,15 +1347,15 @@ function Chapter6Drills() {
 
 export function ComputationalDrills({ chapter }: { chapter: ChapterId }) {
   return (
-    <div className="space-y-4">
-      <div className="glass-panel p-4">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
+    <div className="space-y-6">
+      <div className="glass-panel p-6 sm:p-8">
+        <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
           Chapter {chapter} · Computational &amp; Supplementary Drill Engine
         </span>
-        <h3 className="font-display mt-0.5 text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-display mt-2 text-2xl font-bold tracking-tight text-[#1A1A1A] dark:text-white">
           Interactive Problem Solver with Hints &amp; Randomization
         </h3>
-        <p className="mt-0.5 font-sans text-xs text-[#74747B] dark:text-[#A1A1AA]">
+        <p className="mt-2 max-w-[64ch] text-left font-sans text-sm leading-[1.6] text-[#555555] dark:text-[#A1A1AA]">
           Enter decimals or exact fractions (like <code className="font-mono">-10/11</code>), test your work, or randomize fresh problems.
         </p>
       </div>

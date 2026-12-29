@@ -111,7 +111,7 @@ export function EquivalenceTracker({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E7E7E9] bg-white px-5 py-4 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+        <div className="flex items-center justify-between border-b border-[#E5E5E7] bg-white px-6 py-5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
           <div>
             <div className="flex items-center gap-2">
               <span
@@ -119,11 +119,11 @@ export function EquivalenceTracker({
                   evalResult.allHold ? "bg-emerald-500" : "bg-rose-500"
                 }`}
               />
-              <h2 className="font-display text-base font-bold tracking-tight text-[#1C1C1E] dark:text-white">
+              <h2 className="font-display text-lg font-bold tracking-tight text-[#1A1A1A] dark:text-white">
                 Global Equivalence Theorem Tracker
               </h2>
             </div>
-            <p className="mt-0.5 font-sans text-xs text-[#74747B] dark:text-[#A1A1AA]">
+            <p className="mt-1 font-sans text-xs text-[#555555] dark:text-[#A1A1AA]">
               Theorems 1.5.3 → 1.6.4 → 2.3.8 → 4.9.8 → 5.1.5 → 6.4.5 · Edit <Inline>{"$A$"}</Inline> to watch every condition flip together.
             </p>
           </div>
@@ -131,7 +131,7 @@ export function EquivalenceTracker({
             type="button"
             onClick={onClose}
             aria-label="Close Equivalence Tracker"
-            className="rounded-lg border border-[#E7E7E9] bg-white p-1.5 text-[#74747B] transition hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:text-white"
+            className="rounded-lg border border-[#E5E5E7] bg-white p-2 text-[#555555] transition-all duration-200 hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
           >
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -170,13 +170,13 @@ export function EquivalenceTracker({
               </button>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-4 flex flex-wrap gap-2">
               {Object.entries(PRESETS).map(([key, p]) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setMatrix(p.matrix.map((r) => [...r]))}
-                  className="rounded-full border border-[#E7E7E9] bg-[#FAFAF8] px-2.5 py-1 font-sans text-[11px] font-semibold text-[#1C1C1E]/80 transition hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#D4D4D8]"
+                  className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1 font-sans text-xs font-semibold text-[#1A1A1A] transition-all duration-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#D4D4D8]"
                 >
                   {p.label}
                 </button>

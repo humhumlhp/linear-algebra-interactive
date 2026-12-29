@@ -8,18 +8,18 @@
   --font-serif: var(--font-display), "Space Grotesk", system-ui, sans-serif;
   --font-mono: var(--font-code), "JetBrains Mono", Consolas, monospace;
 
-  /* Minimalist palette: Paper / Ink / Muted / Hairline / Accent */
+  /* Minimalist 60-30-10 palette: Neutral Canvas (60) / Card Surface (30) / Single Accent (10) */
   --color-paper: #FAFAF8;
-  --color-ink: #1C1C1E;
-  --color-muted: #74747B;
-  --color-hairline: #E7E7E9;
+  --color-ink: #1A1A1A;
+  --color-muted: #555555;
+  --color-hairline: #E5E5E7;
   --color-accent: #2563EB;
 
   /* Legacy token names kept so nothing breaks */
   --color-bg-base: #FAFAF8;
   --color-surface: #FFFFFF;
-  --color-secondary: #74747B;
-  --color-body-ink: #1C1C1E;
+  --color-secondary: #555555;
+  --color-body-ink: #1A1A1A;
   --color-hot-formula: #2563EB;
   --color-hot-note: #2563EB;
   --color-hot-amber: #2563EB;
@@ -39,11 +39,11 @@ body {
   overflow-x: hidden;
 }
 
-/* Minimalist: flat paper background, no grid texture */
+/* Minimalist: 60% neutral paper canvas */
 body {
   background-color: #FAFAF8;
-  color: #1C1C1E;
-  @apply font-sans antialiased selection:bg-[#2563EB]/15 selection:text-[#1C1C1E];
+  color: #1A1A1A;
+  @apply font-sans text-base leading-relaxed antialiased selection:bg-[#2563EB]/15 selection:text-[#1A1A1A];
 }
 
 .dark body {
@@ -55,65 +55,72 @@ body {
   font-family: var(--font-display);
 }
 
-/* Body prose — quiet ink, generous leading */
+/* Body prose — 16px, 1.6 line-height, 68ch optimal measure, strictly left-aligned */
 .prose-lecture {
-  @apply font-sans text-[0.94rem] leading-7 text-[#1C1C1E] dark:text-[#F4F4F5];
+  @apply max-w-[68ch] text-left font-sans text-base leading-[1.6] text-[#1A1A1A] dark:text-[#F4F4F5];
 }
 .prose-lecture p {
   @apply my-4;
 }
 .prose-lecture ul {
-  @apply my-4 list-disc space-y-1.5 pl-5 marker:text-[#74747B] dark:marker:text-[#A1A1AA];
+  @apply my-4 list-disc space-y-2 pl-6 marker:text-[#555555] dark:marker:text-[#A1A1AA];
 }
 .prose-lecture ol {
-  @apply my-4 list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-[#74747B] dark:marker:text-[#A1A1AA];
+  @apply my-4 list-decimal space-y-2 pl-6 marker:font-semibold marker:text-[#555555] dark:marker:text-[#A1A1AA];
 }
 .prose-lecture strong {
-  @apply font-bold text-[#1C1C1E] dark:text-white;
+  @apply font-semibold text-[#1A1A1A] dark:text-white;
 }
 
 main section > h3 {
   font-family: var(--font-display);
-  @apply text-lg font-bold tracking-tight text-[#1C1C1E] dark:text-white;
+  @apply mb-2 text-xl font-bold tracking-tight text-[#1A1A1A] dark:text-white;
 }
 
-/* Flat panel surface (replaces glassmorphism): hairline border, 8px radius, no blur or shadow */
+/* Standardized card & panel surfaces (30% secondary surface): uniform 12px radius, crisp hairline, 200ms transitions */
 .glass-panel {
   background-color: #FFFFFF;
-  border: 1px solid #E7E7E9;
-  @apply rounded-lg;
+  border: 1px solid #E5E5E7;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  @apply rounded-xl transition-all duration-200 ease-out;
 }
 .dark .glass-panel {
   background-color: #18181B;
   border: 1px solid #2A2A2E;
+  box-shadow: none;
 }
 
-/* Flat inner tile / capsule */
+/* Standardized nested tile surface */
 .glass-tile {
   background-color: #FFFFFF;
-  border: 1px solid #E7E7E9;
-  @apply rounded-lg transition-colors duration-200;
+  border: 1px solid #E5E5E7;
+  @apply rounded-xl transition-all duration-200 ease-out;
 }
 .dark .glass-tile {
   background-color: #18181B;
   border: 1px solid #2A2A2E;
 }
 
-/* Math: ink-colored formulas, hairline-framed display blocks */
+/* Subtle micro-interaction lift for clickable cards */
+.card-interactive {
+  @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#2563EB]/60 hover:shadow-md dark:hover:border-[#60A5FA]/60;
+}
+
+/* Math: charcoal ink formulas, generous 8px-grid breathing room */
 .katex {
-  font-size: 1.04em;
-  color: #1C1C1E;
+  font-size: 1.03em;
+  color: #1A1A1A;
 }
 .dark .katex {
   color: #F4F4F5;
 }
 .katex-display {
   background-color: #FAFAF8;
-  border: 1px solid #E7E7E9;
-  @apply my-4 overflow-x-auto overflow-y-hidden rounded-lg px-4 py-3 dark:border-[#2A2A2E] dark:bg-[#18181B];
+  border: 1px solid #E5E5E7;
+  @apply my-6 overflow-x-auto overflow-y-hidden rounded-xl px-6 py-4 dark:border-[#2A2A2E] dark:bg-[#141417];
 }
 .katex-display > .katex {
-  color: #1C1C1E;
+  color: #1A1A1A;
 }
 .dark .katex-display > .katex {
   color: #F4F4F5;

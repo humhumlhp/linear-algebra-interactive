@@ -29,16 +29,16 @@ export function Callout({
 }) {
  const s = STYLES[kind];
  return (
-  <div className={`my-6 rounded-lg p-4 sm:p-5 ${s.shell}`}>
-   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+  <div className={`my-8 rounded-xl p-6 ${s.shell}`}>
+   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
     <div className="flex flex-wrap items-center gap-2">
      <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide ${s.badge}`}
+      className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wide ${s.badge}`}
      >
       <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
       {tag ?? s.label}
      </span>
-     <h4 className="font-display text-[0.95rem] font-bold tracking-tight text-[#1C1C1E] dark:text-white">
+     <h4 className="font-display text-base font-bold tracking-tight text-[#1A1A1A] dark:text-white">
       {title}
      </h4>
     </div>
@@ -46,16 +46,16 @@ export function Callout({
      <button
       type="button"
       onClick={action.onClick}
-      className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E7E9] bg-white px-3 py-1 font-sans text-[11px] font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white active:scale-[0.98] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#6BA1FF] dark:hover:bg-[#2563EB] dark:hover:text-white"
+      className="inline-flex items-center gap-2 rounded-lg border border-[#2563EB]/30 bg-[#2563EB]/5 px-3 py-1.5 font-sans text-xs font-semibold text-[#2563EB] transition-all duration-200 hover:bg-[#2563EB] hover:text-white active:scale-[0.98] dark:border-[#60A5FA]/30 dark:bg-[#2563EB]/10 dark:text-[#93C5FD] dark:hover:bg-[#2563EB] dark:hover:text-white"
      >
-      <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
        <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.84Z" />
       </svg>
       {action.label}
      </button>
     )}
    </div>
-   <div className="prose-lecture text-[0.92rem] leading-relaxed">{children}</div>
+   <div className="prose-lecture">{children}</div>
   </div>
  );
 }

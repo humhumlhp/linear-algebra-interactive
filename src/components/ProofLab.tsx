@@ -79,29 +79,29 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
     assembledIds.every((id, idx) => id === activeParsons.solutionOrder[idx]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-6">
       {/* Mode Header */}
-      <div className="glass-panel flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
-        <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
+      <div className="glass-panel flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="max-w-[62ch]">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
             Chapter {chapter} · Formal Proofs &amp; Proof Construction
           </span>
-          <h2 className="font-display mt-0.5 text-xl font-extrabold tracking-tight text-[#1C1C1E] dark:text-white">
+          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#1A1A1A] dark:text-white sm:text-3xl">
             Proof Lab
           </h2>
-          <p className="mt-0.5 font-sans text-xs text-[#74747B] dark:text-[#A1A1AA]">
-            Step through formal textbook theorem proofs with clickable rules, or assemble scrambled &ldquo;Working with Proofs&rdquo; exercises.
+          <p className="mt-2 text-left font-sans text-sm leading-[1.6] text-[#555555] dark:text-[#A1A1AA]">
+            Step through formal textbook theorem proofs with clickable justification rules, or assemble scrambled &ldquo;Working with Proofs&rdquo; exercises.
           </p>
         </div>
 
-        <div className="flex shrink-0 rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] p-1 dark:border-[#2A2A2E] dark:bg-[#111113]">
+        <div className="flex shrink-0 rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-1 dark:border-[#2A2A2E] dark:bg-[#111113]">
           <button
             type="button"
             onClick={() => setSubMode("annotated")}
-            className={`rounded-md px-3 py-1.5 font-sans text-xs font-semibold transition ${
+            className={`rounded-lg px-4 py-2 font-sans text-xs font-semibold transition-all duration-200 ${
               subMode === "annotated"
-                ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                : "text-[#74747B] hover:text-[#1C1C1E] dark:text-[#A1A1AA]"
+                ? "bg-[#1A1A1A] text-white dark:bg-white dark:text-[#111113]"
+                : "text-[#555555] hover:text-[#1A1A1A] dark:text-[#A1A1AA] dark:hover:text-white"
             }`}
           >
             Annotated Proofs ({chapterAnnotated.length})
@@ -109,10 +109,10 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
           <button
             type="button"
             onClick={() => setSubMode("parsons")}
-            className={`rounded-md px-3 py-1.5 font-sans text-xs font-semibold transition ${
+            className={`rounded-lg px-4 py-2 font-sans text-xs font-semibold transition-all duration-200 ${
               subMode === "parsons"
-                ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                : "text-[#74747B] hover:text-[#1C1C1E] dark:text-[#A1A1AA]"
+                ? "bg-[#1A1A1A] text-white dark:bg-white dark:text-[#111113]"
+                : "text-[#555555] hover:text-[#1A1A1A] dark:text-[#A1A1AA] dark:hover:text-white"
             }`}
           >
             Parsons Builder ({chapterParsons.length})
@@ -143,13 +143,13 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
             ))}
           </div>
 
-          <div className="glass-panel p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E7E7E9] pb-4 dark:border-[#2A2A2E]">
+          <div className="glass-panel p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E5E7] pb-6 dark:border-[#2A2A2E]">
               <div>
-                <span className="rounded bg-[#1C1C1E] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white dark:bg-white dark:text-[#111113]">
+                <span className="rounded-md bg-[#1A1A1A] px-2.5 py-1 font-mono text-xs font-bold text-white dark:bg-white dark:text-[#111113]">
                   {activeAnnotated.theoremRef}
                 </span>
-                <h3 className="font-display mt-2 text-lg font-bold text-[#1C1C1E] dark:text-white">
+                <h3 className="font-display mt-3 text-xl font-bold text-[#1A1A1A] dark:text-white">
                   <Inline>{activeAnnotated.title}</Inline>
                 </h3>
               </div>
@@ -160,14 +160,14 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                     setRevealedCount(1);
                     setExpandedRule(null);
                   }}
-                  className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold text-[#74747B] hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#A1A1AA]"
+                  className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-4 py-2 font-sans text-xs font-semibold text-[#555555] transition-all duration-200 hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#A1A1AA] dark:hover:text-white"
                 >
                   Reset
                 </button>
                 <button
                   type="button"
                   onClick={() => setRevealedCount(activeAnnotated.steps.length)}
-                  className="rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-sans text-xs font-semibold text-[#1C1C1E] hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-white dark:hover:bg-[#232326]"
+                  className="rounded-lg border border-[#E5E5E7] bg-white px-4 py-2 font-sans text-xs font-semibold text-[#1A1A1A] transition-all duration-200 hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-white dark:hover:bg-[#232326]"
                 >
                   Reveal All
                 </button>
@@ -234,7 +234,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                             key={`${step.id}-${rule.tag}`}
                             type="button"
                             onClick={() => setExpandedRule(isSelected ? null : rule)}
-                            className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold transition ${
+                            className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-bold transition-all duration-200 ${
                               isSelected
                                 ? "border-[#2563EB] bg-[#2563EB] text-white"
                                 : "border-[#2563EB]/35 bg-white text-[#1D4ED8] hover:bg-[#2563EB]/10 dark:bg-[#18181B] dark:text-[#93C5FD]"
@@ -261,11 +261,11 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
             </div>
 
             {revealedCount < activeAnnotated.steps.length && (
-              <div className="mt-4 flex justify-center">
+              <div className="mt-6 flex justify-start">
                 <button
                   type="button"
                   onClick={() => setRevealedCount((c) => Math.min(activeAnnotated.steps.length, c + 1))}
-                  className="rounded-lg bg-[#1C1C1E] px-5 py-2.5 font-sans text-xs font-semibold text-white transition hover:bg-[#2563EB] dark:bg-white dark:text-[#111113] dark:hover:bg-[#2563EB] dark:hover:text-white"
+                  className="rounded-lg bg-[#2563EB] px-6 py-3 font-sans text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:shadow-sm"
                 >
                   Reveal Next Step ({revealedCount + 1}/{activeAnnotated.steps.length}) →
                 </button>

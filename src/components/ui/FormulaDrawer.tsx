@@ -127,14 +127,14 @@ export function FormulaDrawer({
       className="w-full rounded-xl border border-[#74747B]/40 bg-[#FAFAF8] px-3.5 py-2 font-sans text-sm text-[#1C1C1E] placeholder:text-[#74747B] focus:border-[#2563EB] focus:bg-white focus:outline-none dark:bg-[#111113] dark:text-white dark:focus:bg-[#232326]"
      />
 
-     <div className="flex flex-wrap gap-1.5">
+     <div className="flex flex-wrap gap-2">
       <button
        type="button"
        onClick={() => setFilter("all")}
-       className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition ${
+       className={`rounded-lg px-3 py-1 font-mono text-xs font-semibold transition-all duration-200 ${
         filter === "all"
          ? "bg-[#2563EB] text-white"
-         : "border border-[#74747B]/35 bg-[#FAFAF8] text-[#1C1C1E] hover:border-[#2563EB] dark:bg-[#18181B] dark:text-[#F4F4F5]"
+         : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#1A1A1A] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#F4F4F5]"
        }`}
       >
        All
@@ -144,12 +144,12 @@ export function FormulaDrawer({
         key={s.id}
         type="button"
         onClick={() => setFilter(s.id)}
-        className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition ${
+        className={`rounded-lg px-3 py-1 font-mono text-xs font-semibold transition-all duration-200 ${
          filter === s.id
           ? "bg-[#2563EB] text-white"
           : s.id === activeSection
            ? "border border-[#2563EB]/40 bg-[#FAFAF8] text-[#1D4ED8] dark:bg-[#18181B] dark:text-[#6BA1FF]"
-           : "border border-[#74747B]/35 bg-[#FAFAF8] text-[#1C1C1E] hover:border-[#2563EB] dark:bg-[#18181B] dark:text-[#F4F4F5]"
+           : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#1A1A1A] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#F4F4F5]"
         }`}
        >
         §{s.id}
@@ -176,7 +176,7 @@ export function FormulaDrawer({
            <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="font-sans text-xs font-semibold text-[#1C1C1E] dark:text-white">{entry.name}</span>
             {entry.ref && (
-             <span className="rounded-full bg-[#2563EB] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+             <span className="rounded-md bg-[#2563EB] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
               {entry.ref}
              </span>
             )}

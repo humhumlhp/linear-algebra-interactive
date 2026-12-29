@@ -106,7 +106,7 @@ export function PillTabs<T extends string>({
  onChange: (v: T) => void;
 }) {
  return (
-  <div className="inline-flex max-w-full flex-wrap gap-1 rounded-full border border-[#E7E7E9] bg-white p-1 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+  <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-1 dark:border-[#2A2A2E] dark:bg-[#141417]">
    {options.map((opt) => {
     const active = opt.id === value;
     return (
@@ -114,17 +114,19 @@ export function PillTabs<T extends string>({
       key={opt.id}
       type="button"
       onClick={() => onChange(opt.id)}
-      className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-sans text-xs font-semibold transition active:scale-[0.98] ${
+      className={`flex items-center gap-2 rounded-lg px-3 py-1.5 font-sans text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
        active
-        ? "bg-[#1C1C1E] text-white "
-        : "text-[#1C1C1E]/80 hover:bg-[#FAFAF8] hover:text-[#1C1C1E] dark:text-slate-300 dark:hover:bg-white/15 dark:hover:text-white"
+        ? "bg-[#1A1A1A] text-white dark:bg-white dark:text-[#111113]"
+        : "text-[#555555] hover:bg-white hover:text-[#1A1A1A] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
       }`}
      >
       <span>{opt.label}</span>
       {opt.badge && (
        <span
         className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-         active ? "bg-white/20 text-white" : "bg-[#FAFAF8] text-slate-600 dark:bg-white/10 dark:text-slate-300"
+         active
+          ? "bg-white/20 text-white dark:bg-[#111113]/15 dark:text-[#111113]"
+          : "bg-white text-[#555555] dark:bg-white/10 dark:text-slate-300"
         }`}
        >
         {opt.badge}
@@ -147,17 +149,19 @@ export function PresetBar({
  onSelect: (id: string) => void;
 }) {
  return (
-  <div className="flex flex-wrap items-center gap-1.5">
-   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">Presets</span>
+  <div className="flex flex-wrap items-center gap-2">
+   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#555555] dark:text-[#A1A1AA]">
+    Presets
+   </span>
    {presets.map((p) => (
     <button
      key={p.id}
      type="button"
      onClick={() => onSelect(p.id)}
-     className={`rounded-full border px-2.5 py-0.5 font-sans text-[11px] font-semibold transition ${
+     className={`rounded-lg border px-3 py-1 font-sans text-xs font-semibold transition-all duration-200 ${
       activeId === p.id
-       ? "border-[#1C1C1E]/40 bg-[#1C1C1E]/15 text-[#1C1C1E] dark:border-white/30 dark:bg-white/20 dark:text-white"
-       : "border-[#74747B]/30 bg-white text-[#1C1C1E]/75 hover:bg-[#FAFAF8] hover:text-[#1C1C1E] dark:border-white/15 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20 dark:hover:text-white"
+       ? "border-[#2563EB] bg-[#2563EB]/10 text-[#1D4ED8] dark:border-[#60A5FA] dark:bg-[#2563EB]/20 dark:text-[#93C5FD]"
+       : "border-[#E5E5E7] bg-white text-[#555555] hover:border-[#1A1A1A]/30 hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
      }`}
     >
      {p.label}
@@ -177,7 +181,7 @@ export function Toggle({
  onChange: (v: boolean) => void;
 }) {
  return (
-  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#74747B]/30 bg-white px-3 py-1 font-sans text-[11px] font-semibold text-[#1C1C1E]/85 transition hover:bg-white/85 dark:border-white/15 dark:bg-white/10 dark:text-slate-200">
+  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-sans text-xs font-semibold text-[#1A1A1A] transition-all duration-200 hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-slate-200 dark:hover:bg-[#232326]">
    <input
     type="checkbox"
     checked={checked}
@@ -199,15 +203,15 @@ export function MetricCard({
  accent?: string;
 }) {
  return (
-  <div className="glass-tile px-3 py-2.5">
-   <div className="flex items-center gap-1.5">
+  <div className="glass-tile p-4">
+   <div className="flex items-center gap-2">
     {accent && <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: accent }} />}
-    <span className="font-sans text-[10px] font-semibold uppercase leading-snug tracking-wider text-slate-500 dark:text-slate-400">
+    <span className="font-sans text-[11px] font-semibold uppercase leading-snug tracking-wider text-[#555555] dark:text-[#A1A1AA]">
      {label}
     </span>
    </div>
    <div
-    className="mt-1 font-mono text-xs font-semibold tabular-nums text-[#1C1C1E] dark:text-white"
+    className="mt-2 font-mono text-sm font-semibold tabular-nums text-[#1A1A1A] dark:text-white"
     style={accent ? { color: accent } : undefined}
    >
     {children}
