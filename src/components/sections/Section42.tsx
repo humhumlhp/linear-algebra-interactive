@@ -46,7 +46,7 @@ export function useSection42() {
           u: [Math.abs(tU) + 0.5, 2],
           v: [1.5, Math.abs(tV) + 0.5],
           inW: (p) => p[0] >= -1e-6 && p[1] >= -1e-6,
-          desc: "First quadrant { (x, y) : x ≥ 0, y ≥ 0 }",
+          desc: "First quadrant { (x, y) : x â‰¥ 0, y â‰¥ 0 }",
         };
       case "axes-union":
         return {
@@ -69,7 +69,7 @@ export function useSection42() {
   const leftPane = (
     <div>
       <section id="t42-test">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Subspaces &amp; The Subspace Test</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Subspaces &amp; The Subspace Test</h3>
         <Callout kind="theorem" tag="Theorem 4.2.1" title="The Subspace Test">
           <Md>{`
 A nonempty subset $W$ of a vector space $V$ is a **subspace** of $V$ if and only if it is closed under the two vector space operations:
@@ -82,22 +82,22 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
       </section>
 
       <section id="t42-geom" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Subspaces of <M>{String.raw`\mathbb{R}^2`}</M> and <M>{String.raw`\mathbb{R}^3`}</M></h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Subspaces of <M>{String.raw`\mathbb{R}^2`}</M> and <M>{String.raw`\mathbb{R}^3`}</M></h3>
         <Md>{`
 - The only subspaces of $\\mathbb{R}^2$ are $\\{\\mathbf{0}\\}$, lines through the origin, and all of $\\mathbb{R}^2$.
 - The only subspaces of $\\mathbb{R}^3$ are $\\{\\mathbf{0}\\}$, lines through the origin, planes through the origin, and all of $\\mathbb{R}^3$.
         `}</Md>
         <Callout kind="theorem" tag="Theorem 4.2.2" title="Intersections of Subspaces">
-          The **intersection** of any collection of subspaces of $V$ is also a subspace of $V$. (By contrast, the *union* of two subspaces is rarely a subspace — try the union of the $x$- and $y$-axes in the sandbox!)
+          The **intersection** of any collection of subspaces of $V$ is also a subspace of $V$. (By contrast, the *union* of two subspaces is rarely a subspace â€” try the union of the $x$- and $y$-axes in the sandbox!)
         </Callout>
       </section>
 
       <section id="t42-alg" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Subspaces of Matrices, Polynomials &amp; Solution Spaces</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Subspaces of Matrices, Polynomials &amp; Solution Spaces</h3>
         <Callout
           kind="example"
           tag="Examples 11 & 12"
-          title="Subspace Test in M₂₂ and P₂"
+          title="Subspace Test in Mâ‚‚â‚‚ and Pâ‚‚"
           action={{ label: "Inspect Algebraic Examples", onClick: () => setLab("alg") }}
         >
           <Md>{`
@@ -135,7 +135,7 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
         options={[
           { id: "geom2d", label: "2D Closure Sandbox", badge: "2D" },
           { id: "geom3d", label: "3D Subspaces (Ex. 13)", badge: "3D" },
-          { id: "alg", label: "M₂₂ & P₂ Examples", badge: "Alg" },
+          { id: "alg", label: "Mâ‚‚â‚‚ & Pâ‚‚ Examples", badge: "Alg" },
         ]}
       />
 
@@ -145,10 +145,10 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
             value={subset}
             onChange={setSubset}
             options={[
-              { id: "line-origin", label: "y = ½x (Subspace)" },
-              { id: "line-shifted", label: "y = ½x + 2" },
+              { id: "line-origin", label: "y = Â½x (Subspace)" },
+              { id: "line-shifted", label: "y = Â½x + 2" },
               { id: "quadrant", label: "First Quadrant" },
-              { id: "axes-union", label: "x-axis ∪ y-axis" },
+              { id: "axes-union", label: "x-axis âˆª y-axis" },
             ]}
           />
 
@@ -168,32 +168,32 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
                 api.drawInfiniteLine([0, 0], [0, 1], api.palette.accent, { width: 3 });
               }
 
-              api.drawArrow([0, 0], u, api.palette.u, { width: 2.6, label: "u ∈ W" });
-              api.drawArrow([0, 0], v, api.palette.v, { width: 2.6, label: "v ∈ W" });
+              api.drawArrow([0, 0], u, api.palette.u, { width: 2.6, label: "u âˆˆ W" });
+              api.drawArrow([0, 0], v, api.palette.v, { width: 2.6, label: "v âˆˆ W" });
               api.drawArrow([0, 0], sum, closedAdd ? api.palette.good : api.palette.bad, {
                 width: 3,
                 dashed: !closedAdd,
-                label: closedAdd ? "u+v ∈ W" : "u+v ∉ W!",
+                label: closedAdd ? "u+v âˆˆ W" : "u+v âˆ‰ W!",
               });
               api.drawArrow([0, 0], ku, closedMul ? api.palette.w : api.palette.bad, {
                 width: 2.5,
                 dashed: !closedMul,
-                label: closedMul ? "ku ∈ W" : "ku ∉ W!",
+                label: closedMul ? "ku âˆˆ W" : "ku âˆ‰ W!",
               });
             }}
           />
 
           <div className="space-y-3 glass-tile rounded-2xl p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#1C1C1E]/85 dark:text-slate-300">{desc}</span>
+              <span className="font-semibold text-[#1A1A1A]/85 dark:text-slate-300">{desc}</span>
               <span
-                className={`rounded-full px-2.5 py-0.5 font-bold ${
+                className={`rounded-md px-2.5 py-0.5 font-bold ${
                   isSubspace
                     ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                     : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
                 }`}
               >
-                {isSubspace ? "Subspace of R²" : "NOT a Subspace"}
+                {isSubspace ? "Subspace of RÂ²" : "NOT a Subspace"}
               </span>
             </div>
 
@@ -204,14 +204,14 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <MetricCard label="0 ∈ W?" accent={hasZero ? palette.good : palette.bad}>
+              <MetricCard label="0 âˆˆ W?" accent={hasZero ? palette.good : palette.bad}>
                 {hasZero ? "Yes" : "No (fails)"}
               </MetricCard>
               <MetricCard label={`u+v = ${fmtVec(sum, 1)}`} accent={closedAdd ? palette.good : palette.bad}>
-                {closedAdd ? "In W ✓" : "Outside W ✗"}
+                {closedAdd ? "In W âœ“" : "Outside W âœ—"}
               </MetricCard>
               <MetricCard label={`ku = ${fmtVec(ku, 1)}`} accent={closedMul ? palette.good : palette.bad}>
-                {closedMul ? "In W ✓" : "Outside W ✗"}
+                {closedMul ? "In W âœ“" : "Outside W âœ—"}
               </MetricCard>
             </div>
           </div>
@@ -224,7 +224,7 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
             value={sub3d}
             onChange={setSub3d}
             options={[
-              { id: "plane", label: "Plane through origin (x + 2y − z = 0)" },
+              { id: "plane", label: "Plane through origin (x + 2y âˆ’ z = 0)" },
               { id: "line", label: "Line through origin (intersection of 2 planes)" },
             ]}
           />
@@ -245,9 +245,9 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
               </>
             )}
           </Scene3D>
-          <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-[#1C1C1E]/75 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-[#1A1A1A]/75 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
             {sub3d === "plane"
-              ? "Every homogeneous equation ax + by + cz = 0 defines a plane through the origin — closed under addition and scaling."
+              ? "Every homogeneous equation ax + by + cz = 0 defines a plane through the origin â€” closed under addition and scaling."
               : "By Theorem 4.2.2, the intersection of two planes through the origin is a line through the origin, which is also a subspace."}
           </div>
         </>
@@ -257,28 +257,28 @@ In particular, every subspace must contain the zero vector $\\mathbf{0}$ (take $
         <div className="space-y-3">
           <div className="glass-tile rounded-2xl p-4 sm:p-5">
             <div className="font-sans text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Example 11(a) — Subspace of M₂₂ (Passes)
+              Example 11(a) â€” Subspace of Mâ‚‚â‚‚ (Passes)
             </div>
             <D>{String.raw`U = \left\{\begin{bmatrix}x & 0\\ 2x & y\end{bmatrix} : x, y \in \mathbb{R}\right\}`}</D>
-            <p className="font-sans text-xs text-[#1C1C1E]/75 dark:text-slate-400">
+            <p className="font-sans text-xs text-[#1A1A1A]/75 dark:text-slate-400">
               Sum of two matrices in <M>U</M> has top-right <M>0</M> and bottom-left <M>2(a+c)</M>; scalar multiples preserve both relations.
             </p>
           </div>
           <div className="glass-tile rounded-2xl p-4 sm:p-5">
             <div className="font-sans text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-              Example 11(b) — Non-Subspace of M₂₂ (Fails)
+              Example 11(b) â€” Non-Subspace of Mâ‚‚â‚‚ (Fails)
             </div>
             <D>{String.raw`W = \left\{A \in M_{22} : A\begin{bmatrix}1\\2\end{bmatrix} = \begin{bmatrix}1\\-1\end{bmatrix}\right\}`}</D>
-            <p className="font-sans text-xs text-[#1C1C1E]/75 dark:text-slate-400">
+            <p className="font-sans text-xs text-[#1A1A1A]/75 dark:text-slate-400">
               The zero matrix gives <M>{String.raw`\mathbf{0}(1,2)^T = (0,0)^T \ne (1,-1)^T`}</M>, so <M>{String.raw`\mathbf{0} \notin W`}</M>.
             </p>
           </div>
           <div className="glass-tile rounded-2xl p-4 sm:p-5">
             <div className="font-sans text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Example 12 — Subspace Test in P₂
+              Example 12 â€” Subspace Test in Pâ‚‚
             </div>
             <D>{String.raw`U = \{1 + ax - ax^2\}\text{ (fails)},\qquad W = \{p \in P_2 : p(2) = 0\}\text{ (passes)}`}</D>
-            <p className="font-sans text-xs text-[#1C1C1E]/75 dark:text-slate-400">
+            <p className="font-sans text-xs text-[#1A1A1A]/75 dark:text-slate-400">
               In <M>U</M>, <M>(1+x-x^2)+(1+2x-2x^2) = 2+3x-3x^2 \notin U</M>. In <M>W</M>, <M>p(2)=0, q(2)=0 \implies (p+q)(2)=0</M> and <M>(kp)(2)=0</M>.
             </p>
           </div>

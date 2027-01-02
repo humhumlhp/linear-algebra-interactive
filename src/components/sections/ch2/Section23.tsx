@@ -57,10 +57,10 @@ export function useSection23() {
   const leftPane = (
     <div>
       <section id="t23-props">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Determinant Properties &amp; Common Traps
         </h3>
-        <Callout kind="theorem" tag="Theorems 2.3.3–2.3.5" title="Invertibility, Product & Inverse Rules">
+        <Callout kind="theorem" tag="Theorems 2.3.3â€“2.3.5" title="Invertibility, Product & Inverse Rules">
           <Md>{`
 For $n \\times n$ matrices $A$ and $B$:
 - $A$ is invertible **if and only if** $\\det(A) \\ne 0$.
@@ -71,12 +71,12 @@ For $n \\times n$ matrices $A$ and $B$:
       </section>
 
       <section id="t23-adj" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Adjoint Inverse Formula
         </h3>
         <Callout
           kind="theorem"
-          tag="Theorem 2.3.6 & Ex. 5–7"
+          tag="Theorem 2.3.6 & Ex. 5â€“7"
           title="Inverse via the Classical Adjoint"
           action={{
             label: "Load Example 5 Preset",
@@ -94,7 +94,7 @@ $$A^{-1} = \\frac{1}{\\det(A)}\\operatorname{adj}(A)$$
       </section>
 
       <section id="t23-cramer" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Cramer&apos;s Rule
         </h3>
         <Callout
@@ -118,7 +118,7 @@ where $A_j$ is obtained by replacing column $j$ of $A$ with $\\mathbf{b}$.
       </section>
 
       <section id="t23-check" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Concept Check</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Concept Check</h3>
         <ConceptCheckList items={CONCEPT_CHECKS_CH2["2.3"]} />
       </section>
     </div>
@@ -130,7 +130,7 @@ where $A_j$ is obtained by replacing column $j$ of $A$ with $\\mathbf{b}$.
         value={lab}
         onChange={setLab}
         options={[
-          { id: "adj", label: "Adjoint Inverse & Properties", badge: "Ex. 5–7" },
+          { id: "adj", label: "Adjoint Inverse & Properties", badge: "Ex. 5â€“7" },
           { id: "cramer", label: "Cramer's Rule Visualizer", badge: "Ex. 8" },
         ]}
       />
@@ -150,7 +150,7 @@ where $A_j$ is obtained by replacing column $j$ of $A$ with $\\mathbf{b}$.
               }
             }}
             presets={[
-              { id: "ex5", label: "Ex. 5–7 (det = 64)" },
+              { id: "ex5", label: "Ex. 5â€“7 (det = 64)" },
               { id: "sing", label: "Singular (det = 0)" },
             ]}
           />
@@ -159,29 +159,29 @@ where $A_j$ is obtained by replacing column $j$ of $A$ with $\\mathbf{b}$.
             <MatrixGridInput label="Matrix A" matrix={A} onChange={setA} />
             <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
               <MetricCard label="Invertibility (Thm 2.3.3)" accent={Math.abs(detA) > 1e-7 ? "#059669" : "#DC2626"}>
-                det(A) = {fmt(detA, 2)} → {Math.abs(detA) > 1e-7 ? "Invertible ✓" : "Singular"}
+                det(A) = {fmt(detA, 2)} â†’ {Math.abs(detA) > 1e-7 ? "Invertible âœ“" : "Singular"}
               </MetricCard>
               <MetricCard label="Transpose Rule" accent="#2563EB">
-                det(Aᵀ) = {fmt(detAt, 2)} = det(A) ✓
+                det(Aáµ€) = {fmt(detAt, 2)} = det(A) âœ“
               </MetricCard>
               <MetricCard label="Inverse Det Rule" accent={detAinv !== null ? "#059669" : "#DC2626"}>
                 {detAinv !== null
-                  ? `det(A⁻¹) = ${fmt(detAinv, 4)} = 1/${fmt(detA, 1)} ✓`
-                  : "A⁻¹ does not exist"}
+                  ? `det(Aâ»Â¹) = ${fmt(detAinv, 4)} = 1/${fmt(detA, 1)} âœ“`
+                  : "Aâ»Â¹ does not exist"}
               </MetricCard>
               <MetricCard label="Additivity Trap" accent="#D97706">
-                det(I₂ + I₂) = 4 ≠ det(I₂) + det(I₂) = 2
+                det(Iâ‚‚ + Iâ‚‚) = 4 â‰  det(Iâ‚‚) + det(Iâ‚‚) = 2
               </MetricCard>
             </div>
           </div>
 
           <div className="flex flex-wrap items-start gap-4">
             <MatrixDisplay label="Cofactor Matrix C" matrix={cofA} digits={1} />
-            <MatrixDisplay label="Adjoint adj(A) = Cᵀ" matrix={adjA} digits={1} />
+            <MatrixDisplay label="Adjoint adj(A) = Cáµ€" matrix={adjA} digits={1} />
             {Ainv ? (
-              <MatrixDisplay label={`A⁻¹ = (1/${fmt(detA, 1)}) adj(A)`} matrix={Ainv} digits={3} />
+              <MatrixDisplay label={`Aâ»Â¹ = (1/${fmt(detA, 1)}) adj(A)`} matrix={Ainv} digits={3} />
             ) : (
-              <MetricCard label="A⁻¹" accent="#DC2626">
+              <MetricCard label="Aâ»Â¹" accent="#DC2626">
                 Undefined (det(A) = 0)
               </MetricCard>
             )}
@@ -194,8 +194,8 @@ where $A_j$ is obtained by replacing column $j$ of $A$ with $\\mathbf{b}$.
               value={String(cSize) as "2" | "3"}
               onChange={(v) => switchCramerSize(v === "2" ? 2 : 3)}
               options={[
-                { id: "2", label: "2×2 System" },
-                { id: "3", label: "3×3 System (Ex. 8)" },
+                { id: "2", label: "2Ã—2 System" },
+                { id: "3", label: "3Ã—3 System (Ex. 8)" },
               ]}
             />
           </div>
@@ -207,10 +207,10 @@ where $A_j$ is obtained by replacing column $j$ of $A$ with $\\mathbf{b}$.
                 label="b ="
                 value={cb}
                 onChange={(v) => setCb([...v])}
-                axisNames={cSize === 2 ? ["b₁", "b₂"] : ["b₁", "b₂", "b₃"]}
+                axisNames={cSize === 2 ? ["bâ‚", "bâ‚‚"] : ["bâ‚", "bâ‚‚", "bâ‚ƒ"]}
               />
               <MetricCard label="det(A)" accent={cramer.invertible ? "#059669" : "#DC2626"}>
-                {fmt(cramer.detA, 2)} {cramer.invertible ? "(Cramer applies ✓)" : "(Singular — fails)"}
+                {fmt(cramer.detA, 2)} {cramer.invertible ? "(Cramer applies âœ“)" : "(Singular â€” fails)"}
               </MetricCard>
             </div>
           </div>
@@ -221,7 +221,7 @@ where $A_j$ is obtained by replacing column $j$ of $A$ with $\\mathbf{b}$.
                 key={j}
                 type="button"
                 onClick={() => setActiveCol(j)}
-                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition ${
+                className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition ${
                   safeCol === j
                     ? "bg-[#2563EB] text-white"
                     : "border border-slate-300 bg-white text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"

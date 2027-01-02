@@ -37,15 +37,15 @@ export function useSection51() {
   const Ax: Vec2 = [rawAx[0], rawAx[1]];
   const axNorm = norm(Ax);
 
-  // Measure collinearity between x and Ax via |x × Ax| / (||x|| ||Ax||)
+  // Measure collinearity between x and Ax via |x Ã— Ax| / (||x|| ||Ax||)
   const cross2d = Math.abs(x[0] * Ax[1] - x[1] * Ax[0]);
   const sinAngle = axNorm > 1e-6 ? cross2d / axNorm : 0;
   const isEigenAligned = axNorm < 1e-6 || sinAngle < 0.045;
-  const rayleigh = dot(x, Ax); // since ||x|| = 1, x · Ax = λ when aligned
+  const rayleigh = dot(x, Ax); // since ||x|| = 1, x Â· Ax = Î» when aligned
 
   const isTriangular = Math.abs(A[0][1]) < 1e-9 || Math.abs(A[1][0]) < 1e-9;
 
-  // Dragging vector tip snaps to unit circle, and softly snaps onto any real eigenspace within 5°
+  // Dragging vector tip snaps to unit circle, and softly snaps onto any real eigenspace within 5Â°
   const handleDrag = (_id: string, pos: Vec2) => {
     const len = norm(pos);
     if (len < 0.1) return;
@@ -69,7 +69,7 @@ export function useSection51() {
   const leftPane = (
     <div>
       <section id="t51-def">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Definition of Eigenvalues &amp; Eigenvectors</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Definition of Eigenvalues &amp; Eigenvectors</h3>
         <Callout kind="definition" title="Eigenvalue and Eigenvector">
           <Md>{`
 If $A$ is an $n \\times n$ matrix, a **nonzero** vector $\\mathbf{x} \\in \\mathbb{R}^n$ is an **eigenvector** of $A$ if $A\\mathbf{x}$ is a scalar multiple of $\\mathbf{x}$:
@@ -80,7 +80,7 @@ The scalar $\\lambda$ is an **eigenvalue** of $A$, and $\\mathbf{x}$ is an eigen
       </section>
 
       <section id="t51-char" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Characteristic Equation</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Characteristic Equation</h3>
         <Callout kind="theorem" tag="Theorem 5.1.1" title="Finding Eigenvalues">
           <Md>{`
 A scalar $\\lambda$ is an eigenvalue of $A$ if and only if it satisfies the **characteristic equation**:
@@ -91,7 +91,7 @@ The polynomial $p(\\lambda) = \\det(\\lambda I - A)$ is the **characteristic pol
         <Callout
           kind="example"
           tag="Example 2"
-          title="Eigenvalues of a 2 × 2 Matrix"
+          title="Eigenvalues of a 2 Ã— 2 Matrix"
           action={{
             label: "Load Example 2",
             onClick: () => {
@@ -107,7 +107,7 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
       </section>
 
       <section id="t51-tri" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Triangular Shortcut &amp; Eigenspaces</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Triangular Shortcut &amp; Eigenspaces</h3>
         <Callout
           kind="theorem"
           tag="Theorem 5.1.2"
@@ -142,11 +142,11 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
           onChange={setLab}
           options={[
             { id: "geo2d", label: "2D Eigenvector Explorer", badge: "Canvas" },
-            { id: "charpoly", label: "Characteristic Polynomial", badge: "det(λI−A)" },
+            { id: "charpoly", label: "Characteristic Polynomial", badge: "det(Î»Iâˆ’A)" },
           ]}
         />
         {isEigenAligned && lab === "geo2d" && (
-          <span className="rounded-full bg-emerald-600 px-3 py-1 font-mono text-[11px] font-bold text-white shadow-xs">
+          <span className="rounded-md bg-emerald-600 px-3 py-1 font-mono text-[11px] font-bold text-white shadow-xs">
             Aligned! Ax = {fmt(rayleigh, 2)}x
           </span>
         )}
@@ -186,7 +186,7 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
                 const bNorm = norm(b);
                 if (bNorm > 1e-6) {
                   const pt = scale(4.2 / bNorm, [b[0], b[1]]) as Vec2;
-                  api.drawLabel(pt, `E(λ=${fmt(pair.lambda, 1)})`, col, [6, -6]);
+                  api.drawLabel(pt, `E(Î»=${fmt(pair.lambda, 1)})`, col, [6, -6]);
                 }
               }
             });
@@ -208,10 +208,10 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
           range={6}
           draw={(api) => {
             api.drawGrid();
-            api.drawLabel([5.0, 0], "λ", api.palette.axis, [-4, 14]);
-            api.drawLabel([0, 5.2], "p(λ)", api.palette.axis, [10, 4]);
+            api.drawLabel([5.0, 0], "Î»", api.palette.axis, [-4, 14]);
+            api.drawLabel([0, 5.2], "p(Î»)", api.palette.axis, [10, 4]);
 
-            // Plot p(λ) = λ^2 - tr(A)λ + det(A)
+            // Plot p(Î») = Î»^2 - tr(A)Î» + det(A)
             api.ctx.save();
             api.ctx.strokeStyle = api.palette.u;
             api.ctx.lineWidth = 2.6;
@@ -234,12 +234,12 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
             api.ctx.stroke();
             api.ctx.restore();
 
-            // Highlight real roots on λ-axis
+            // Highlight real roots on Î»-axis
             eig.realPairs.forEach((pair, i) => {
               api.drawPoint([pair.lambda, 0], i === 0 ? api.palette.good : api.palette.v, {
                 radius: 6.5,
                 ring: true,
-                label: `λ=${fmt(pair.lambda, 2)}`,
+                label: `Î»=${fmt(pair.lambda, 2)}`,
               });
             });
           }}
@@ -248,7 +248,7 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
 
       <div className="glass-tile space-y-3 rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <MatrixGridInput label="Matrix A (2×2)" matrix={A} onChange={setA} min={-9} max={9} />
+          <MatrixGridInput label="Matrix A (2Ã—2)" matrix={A} onChange={setA} min={-9} max={9} />
           <div className="flex-1 space-y-2">
             <D>{String.raw`p(\lambda) = \lambda^2 ${poly[1] >= 0 ? "+" : ""}${fmt(poly[1], 2)}\lambda ${poly[2] >= 0 ? "+" : ""}${fmt(poly[2], 2)} = 0`}</D>
             {isTriangular && (
@@ -260,14 +260,14 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <MetricCard label="Eigenvalues λ₁, λ₂" accent={palette.u}>
+          <MetricCard label="Eigenvalues Î»â‚, Î»â‚‚" accent={palette.u}>
             {cFmt(eig.eigenvalues[0], 2)}, {cFmt(eig.eigenvalues[1], 2)}
           </MetricCard>
-          <MetricCard label="Test x → Ax" accent={isEigenAligned ? palette.good : palette.v}>
-            {fmtVec(x, 2)} → {fmtVec(Ax, 2)}
+          <MetricCard label="Test x â†’ Ax" accent={isEigenAligned ? palette.good : palette.v}>
+            {fmtVec(x, 2)} â†’ {fmtVec(Ax, 2)}
           </MetricCard>
-          <MetricCard label="Scaling λ ≈ x·Ax" accent={isEigenAligned ? palette.good : palette.muted}>
-            {fmt(rayleigh, 2)} {isEigenAligned ? "(eigenvector ✓)" : "(not aligned)"}
+          <MetricCard label="Scaling Î» â‰ˆ xÂ·Ax" accent={isEigenAligned ? palette.good : palette.muted}>
+            {fmt(rayleigh, 2)} {isEigenAligned ? "(eigenvector âœ“)" : "(not aligned)"}
           </MetricCard>
         </div>
 
@@ -280,9 +280,9 @@ For $A = \\begin{bmatrix}3 & 0\\\\ 8 & -1\\end{bmatrix}$, $\\det(\\lambda I - A)
                   key={`${idx}-${j}`}
                   type="button"
                   onClick={() => setXAngle(Math.atan2(b[1], b[0]))}
-                  className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                  className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
                 >
-                  λ = {fmt(pair.lambda, 1)}: {fmtVec(b, 2)}
+                  Î» = {fmt(pair.lambda, 1)}: {fmtVec(b, 2)}
                 </button>
               )),
             )}

@@ -85,7 +85,7 @@ export function useSection18() {
   const leftPane = (
     <div>
       <section id="t18-ops">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Matrix Transformations &amp; Standard Operators
         </h3>
         <Callout kind="theorem" tag="Theorem 1.8.3" title="Standard Matrix of a Linear Transformation">
@@ -98,14 +98,14 @@ The unit square maps to the parallelogram spanned by $T(\\mathbf{e}_1)$ and $T(\
       </section>
 
       <section id="t18-comp" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Composition of Matrix Operators
         </h3>
         <Callout
           kind="definition"
-          title="Composition T₁ ∘ T₂ and Order Dependence"
+          title="Composition Tâ‚ âˆ˜ Tâ‚‚ and Order Dependence"
           action={{
-            label: "Compare A₁A₂ vs A₂A₁",
+            label: "Compare Aâ‚Aâ‚‚ vs Aâ‚‚Aâ‚",
             onClick: () => setMode("compose"),
           }}
         >
@@ -116,7 +116,7 @@ Applying $T_2$ first and then $T_1$ yields $(T_1 \\circ T_2)(\\mathbf{x}) = A_1(
       </section>
 
       <section id="t18-check" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Concept Check</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Concept Check</h3>
         <ConceptCheckList items={CONCEPT_CHECKS_CH1["1.8"]} />
       </section>
     </div>
@@ -129,7 +129,7 @@ Applying $T_2$ first and then $T_1$ yields $(T_1 \\circ T_2)(\\mathbf{x}) = A_1(
         onChange={setMode}
         options={[
           { id: "single", label: "Single Operator T(x) = Ax", badge: "1.8" },
-          { id: "compose", label: "Composition T₁ ∘ T₂", badge: "1.9" },
+          { id: "compose", label: "Composition Tâ‚ âˆ˜ Tâ‚‚", badge: "1.9" },
         ]}
       />
 
@@ -140,7 +140,7 @@ Applying $T_2$ first and then $T_1$ yields $(T_1 \\circ T_2)(\\mathbf{x}) = A_1(
               activeId={preset}
               onSelect={(id) => applyPreset(id as Preset18)}
               presets={[
-                { id: "rot", label: "Rotation R_θ" },
+                { id: "rot", label: "Rotation R_Î¸" },
                 { id: "refx", label: "Reflect x-axis" },
                 { id: "refy", label: "Reflect y-axis" },
                 { id: "refo", label: "Reflect origin" },
@@ -150,12 +150,12 @@ Applying $T_2$ first and then $T_1$ yields $(T_1 \\circ T_2)(\\mathbf{x}) = A_1(
             />
             {preset === "rot" && (
               <Slider
-                label="Rotation angle θ"
+                label="Rotation angle Î¸"
                 value={thetaDeg}
                 min={-180}
                 max={180}
                 step={5}
-                display={`${thetaDeg}°`}
+                display={`${thetaDeg}Â°`}
                 onChange={(deg) => {
                   setThetaDeg(deg);
                   applyPreset("rot", deg);
@@ -166,31 +166,31 @@ Applying $T_2$ first and then $T_1$ yields $(T_1 \\circ T_2)(\\mathbf{x}) = A_1(
         ) : (
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#1C1C1E] dark:text-white">
-                <M>{String.raw`A_1`}</M> = Reflect across x-axis, <M>{String.raw`A_2`}</M> = Rotate by {thetaDeg}°
+              <span className="text-xs font-semibold text-[#1A1A1A] dark:text-white">
+                <M>{String.raw`A_1`}</M> = Reflect across x-axis, <M>{String.raw`A_2`}</M> = Rotate by {thetaDeg}Â°
               </span>
               <PillTabs
                 value={order}
                 onChange={setOrder}
                 options={[
-                  { id: "A1A2", label: "A₁A₂ (Rotate → Reflect)" },
-                  { id: "A2A1", label: "A₂A₁ (Reflect → Rotate)" },
+                  { id: "A1A2", label: "Aâ‚Aâ‚‚ (Rotate â†’ Reflect)" },
+                  { id: "A2A1", label: "Aâ‚‚Aâ‚ (Reflect â†’ Rotate)" },
                 ]}
               />
             </div>
             <Slider
-              label="Rotation angle θ for A₂"
+              label="Rotation angle Î¸ for Aâ‚‚"
               value={thetaDeg}
               min={-180}
               max={180}
               step={5}
-              display={`${thetaDeg}°`}
+              display={`${thetaDeg}Â°`}
               onChange={setThetaDeg}
             />
           </div>
         )}
 
-        <div className="h-[320px] w-full overflow-hidden rounded-xl border border-[#E7E7E9] dark:border-[#2A2A2E]">
+        <div className="h-[320px] w-full overflow-hidden rounded-xl border border-[#E5E5E7] dark:border-[#2A2A2E]">
           <Canvas2D
             range={3.5}
             className="h-[320px] w-full"
@@ -219,8 +219,8 @@ Applying $T_2$ first and then $T_1$ yields $(T_1 \\circ T_2)(\\mathbf{x}) = A_1(
               );
 
               // Transformed basis vectors T(e1), T(e2)
-              api.drawArrow([0, 0], tSq[1], palette.u, { label: "T(e₁)" });
-              api.drawArrow([0, 0], tSq[3], palette.v, { label: "T(e₂)" });
+              api.drawArrow([0, 0], tSq[1], palette.u, { label: "T(eâ‚)" });
+              api.drawArrow([0, 0], tSq[3], palette.v, { label: "T(eâ‚‚)" });
             }}
           />
         </div>
@@ -230,8 +230,8 @@ Applying $T_2$ first and then $T_1$ yields $(T_1 \\circ T_2)(\\mathbf{x}) = A_1(
             <MatrixGridInput label="Standard Matrix A" matrix={A} onChange={setA} step={0.1} />
           ) : (
             <>
-              <MatrixDisplay label="A₁A₂ (Rotate then Reflect)" matrix={A1A2} />
-              <MatrixDisplay label="A₂A₁ (Reflect then Rotate)" matrix={A2A1} />
+              <MatrixDisplay label="Aâ‚Aâ‚‚ (Rotate then Reflect)" matrix={A1A2} />
+              <MatrixDisplay label="Aâ‚‚Aâ‚ (Reflect then Rotate)" matrix={A2A1} />
             </>
           )}
           <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">

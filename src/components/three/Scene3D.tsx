@@ -74,7 +74,7 @@ export function Scene3D({
 
  return (
   <div
-   className={`relative overflow-hidden rounded-lg border border-[#E7E7E9] bg-white dark:border-[#2A2A2E] dark:bg-[#18181B] ${className}`}
+   className={`relative overflow-hidden rounded-xl border border-[#E5E5E7] bg-white dark:border-[#2A2A2E] dark:bg-[#18181B] ${className}`}
   >
    <Canvas
     dpr={[1, 2]}
@@ -89,11 +89,11 @@ export function Scene3D({
     {children}
     <OrbitControls makeDefault enableDamping dampingFactor={0.08} />
    </Canvas>
-   <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#74747B]/30 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#10B981] shadow-xs dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#34D399]">
-    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+   <div className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E7] bg-white/95 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1A1A1A] shadow-xs dark:border-[#2A2A2E] dark:bg-[#18181B]/95 dark:text-[#E4E4E7]">
+    <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
     3D WebGL
    </div>
-   <div className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full border border-[#74747B]/30 bg-white px-2.5 py-0.5 font-sans text-[10px] font-semibold text-[#1C1C1E]/75 shadow-xs dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-slate-300">
+   <div className="pointer-events-none absolute right-3 bottom-3 rounded-md border border-[#E5E5E7] bg-white/95 px-2.5 py-1 font-sans text-[10px] font-semibold text-[#555555] shadow-xs dark:border-[#2A2A2E] dark:bg-[#18181B]/95 dark:text-[#A1A1AA]">
     Drag to orbit · Scroll to zoom
    </div>
   </div>

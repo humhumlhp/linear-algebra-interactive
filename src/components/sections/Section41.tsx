@@ -38,16 +38,16 @@ export function useSection41() {
       const zeroV = 1;
       const neg = (a: number) => 1 / a;
       return [
-        { num: 1, name: "Closure under ⊕", pass: plus(uPos, vPos) > 0, witness: `${fmt(uPos)} ⊕ ${fmt(vPos)} = ${fmt(plus(uPos, vPos))} > 0` },
+        { num: 1, name: "Closure under âŠ•", pass: plus(uPos, vPos) > 0, witness: `${fmt(uPos)} âŠ• ${fmt(vPos)} = ${fmt(plus(uPos, vPos))} > 0` },
         { num: 2, name: "Commutativity", pass: approxEqual(plus(uPos, vPos), plus(vPos, uPos)), witness: `${fmt(plus(uPos, vPos))} = ${fmt(plus(vPos, uPos))}` },
         { num: 3, name: "Associativity", pass: approxEqual(plus(uPos, plus(vPos, wPos)), plus(plus(uPos, vPos), wPos)), witness: `${fmt(plus(uPos, plus(vPos, wPos)))} = ${fmt(plus(plus(uPos, vPos), wPos))}` },
-        { num: 4, name: "Zero vector (0_V = 1)", pass: approxEqual(plus(uPos, zeroV), uPos), witness: `${fmt(uPos)} ⊕ 1 = ${fmt(plus(uPos, zeroV))}` },
-        { num: 5, name: "Additive inverse (−u = 1/u)", pass: approxEqual(plus(uPos, neg(uPos)), zeroV), witness: `${fmt(uPos)} ⊕ (1/${fmt(uPos)}) = ${fmt(plus(uPos, neg(uPos)))}` },
-        { num: 6, name: "Closure under ⊙", pass: smul(k, uPos) > 0, witness: `${fmt(k)} ⊙ ${fmt(uPos)} = ${fmt(smul(k, uPos))} > 0` },
-        { num: 7, name: "k ⊙ (u ⊕ v) = (k⊙u) ⊕ (k⊙v)", pass: approxEqual(smul(k, plus(uPos, vPos)), plus(smul(k, uPos), smul(k, vPos))), witness: `${fmt(smul(k, plus(uPos, vPos)))} = ${fmt(plus(smul(k, uPos), smul(k, vPos)))}` },
-        { num: 8, name: "(k+m) ⊙ u = (k⊙u) ⊕ (m⊙u)", pass: approxEqual(smul(k + m, uPos), plus(smul(k, uPos), smul(m, uPos))), witness: `${fmt(smul(k + m, uPos))} = ${fmt(plus(smul(k, uPos), smul(m, uPos)))}` },
-        { num: 9, name: "k ⊙ (m ⊙ u) = (km) ⊙ u", pass: approxEqual(smul(k, smul(m, uPos)), smul(k * m, uPos)), witness: `${fmt(smul(k, smul(m, uPos)))} = ${fmt(smul(k * m, uPos))}` },
-        { num: 10, name: "1 ⊙ u = u", pass: approxEqual(smul(1, uPos), uPos), witness: `1 ⊙ ${fmt(uPos)} = ${fmt(uPos)}¹ = ${fmt(smul(1, uPos))}` },
+        { num: 4, name: "Zero vector (0_V = 1)", pass: approxEqual(plus(uPos, zeroV), uPos), witness: `${fmt(uPos)} âŠ• 1 = ${fmt(plus(uPos, zeroV))}` },
+        { num: 5, name: "Additive inverse (âˆ’u = 1/u)", pass: approxEqual(plus(uPos, neg(uPos)), zeroV), witness: `${fmt(uPos)} âŠ• (1/${fmt(uPos)}) = ${fmt(plus(uPos, neg(uPos)))}` },
+        { num: 6, name: "Closure under âŠ™", pass: smul(k, uPos) > 0, witness: `${fmt(k)} âŠ™ ${fmt(uPos)} = ${fmt(smul(k, uPos))} > 0` },
+        { num: 7, name: "k âŠ™ (u âŠ• v) = (kâŠ™u) âŠ• (kâŠ™v)", pass: approxEqual(smul(k, plus(uPos, vPos)), plus(smul(k, uPos), smul(k, vPos))), witness: `${fmt(smul(k, plus(uPos, vPos)))} = ${fmt(plus(smul(k, uPos), smul(k, vPos)))}` },
+        { num: 8, name: "(k+m) âŠ™ u = (kâŠ™u) âŠ• (mâŠ™u)", pass: approxEqual(smul(k + m, uPos), plus(smul(k, uPos), smul(m, uPos))), witness: `${fmt(smul(k + m, uPos))} = ${fmt(plus(smul(k, uPos), smul(m, uPos)))}` },
+        { num: 9, name: "k âŠ™ (m âŠ™ u) = (km) âŠ™ u", pass: approxEqual(smul(k, smul(m, uPos)), smul(k * m, uPos)), witness: `${fmt(smul(k, smul(m, uPos)))} = ${fmt(smul(k * m, uPos))}` },
+        { num: 10, name: "1 âŠ™ u = u", pass: approxEqual(smul(1, uPos), uPos), witness: `1 âŠ™ ${fmt(uPos)} = ${fmt(uPos)}Â¹ = ${fmt(smul(1, uPos))}` },
       ];
     }
 
@@ -64,12 +64,12 @@ export function useSection41() {
     const a10Pass = vecApproxEqual(a10L, u2);
 
     return [
-      { num: 1, name: "Closure under +", pass: true, witness: `${fmtVec(u2)} + ${fmtVec(v2)} = ${fmtVec(add(u2, v2))} ∈ R²` },
+      { num: 1, name: "Closure under +", pass: true, witness: `${fmtVec(u2)} + ${fmtVec(v2)} = ${fmtVec(add(u2, v2))} âˆˆ RÂ²` },
       { num: 2, name: "Commutativity", pass: vecApproxEqual(add(u2, v2), add(v2, u2)), witness: `${fmtVec(add(u2, v2))} = ${fmtVec(add(v2, u2))}` },
       { num: 3, name: "Associativity", pass: vecApproxEqual(add(u2, add(v2, w2)), add(add(u2, v2), w2)), witness: `${fmtVec(add(u2, add(v2, w2)))}` },
       { num: 4, name: "Zero vector (0, 0)", pass: vecApproxEqual(add(u2, zeroV), u2), witness: `${fmtVec(u2)} + (0, 0) = ${fmtVec(u2)}` },
-      { num: 5, name: "Additive inverse −u", pass: vecApproxEqual(add(u2, neg(u2)), zeroV), witness: `${fmtVec(u2)} + ${fmtVec(neg(u2))} = (0, 0)` },
-      { num: 6, name: "Closure under scalar mult", pass: true, witness: `${fmt(k)}u = ${fmtVec(smul(k, u2))} ∈ R²` },
+      { num: 5, name: "Additive inverse âˆ’u", pass: vecApproxEqual(add(u2, neg(u2)), zeroV), witness: `${fmtVec(u2)} + ${fmtVec(neg(u2))} = (0, 0)` },
+      { num: 6, name: "Closure under scalar mult", pass: true, witness: `${fmt(k)}u = ${fmtVec(smul(k, u2))} âˆˆ RÂ²` },
       { num: 7, name: "k(u + v) = ku + kv", pass: vecApproxEqual(a7L, a7R), witness: `${fmtVec(a7L)} = ${fmtVec(a7R)}` },
       { num: 8, name: "(k + m)u = ku + mu", pass: vecApproxEqual(a8L, a8R), witness: `${fmtVec(a8L)} = ${fmtVec(a8R)}` },
       { num: 9, name: "k(mu) = (km)u", pass: vecApproxEqual(a9L, a9R), witness: `${fmtVec(a9L)} = ${fmtVec(a9R)}` },
@@ -77,7 +77,7 @@ export function useSection41() {
         num: 10,
         name: "1u = u",
         pass: a10Pass,
-        witness: a10Pass ? `1·${fmtVec(u2)} = ${fmtVec(a10L)}` : `1·${fmtVec(u2)} = ${fmtVec(a10L)} ≠ ${fmtVec(u2)}`,
+        witness: a10Pass ? `1Â·${fmtVec(u2)} = ${fmtVec(a10L)}` : `1Â·${fmtVec(u2)} = ${fmtVec(a10L)} â‰  ${fmtVec(u2)}`,
       },
     ];
   };
@@ -88,7 +88,7 @@ export function useSection41() {
   const leftPane = (
     <div>
       <section id="t41-axioms">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Vector Space Axioms</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Vector Space Axioms</h3>
         <Callout kind="definition" title="Real Vector Space">
           <Md>{`
 Let $V$ be an arbitrary nonempty set of objects on which two operations are defined: **addition** ($\\mathbf{u}+\\mathbf{v}$) and **scalar multiplication** ($k\\mathbf{u}$). If the following **10 axioms** hold for all $\\mathbf{u}, \\mathbf{v}, \\mathbf{w} \\in V$ and scalars $k, m \\in \\mathbb{R}$, then $V$ is a **vector space**:
@@ -107,7 +107,7 @@ Let $V$ be an arbitrary nonempty set of objects on which two operations are defi
       </section>
 
       <section id="t41-examples" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Standard &amp; Unusual Examples</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Standard &amp; Unusual Examples</h3>
         <Md>{`
 Familiar real vector spaces include the **zero space** $\\{\\mathbf{0}\\}$, Euclidean space $\\mathbb{R}^n$, the space $M_{mn}$ of $m\\times n$ matrices, the space $F(-\\infty, \\infty)$ of real-valued functions, and the space $P_n$ of polynomials of degree $\\le n$.
         `}</Md>
@@ -133,7 +133,7 @@ Familiar real vector spaces include the **zero space** $\\{\\mathbf{0}\\}$, Eucl
         <Callout
           kind="example"
           tag="Example 8"
-          title="An Unusual Vector Space (V = R⁺)"
+          title="An Unusual Vector Space (V = Râº)"
           action={{
             label: "Test All 10 Axioms",
             onClick: () => setSpace("ex8"),
@@ -146,7 +146,7 @@ Familiar real vector spaces include the **zero space** $\\{\\mathbf{0}\\}$, Eucl
       </section>
 
       <section id="t41-thm" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Basic Properties</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Basic Properties</h3>
         <Callout kind="theorem" tag="Theorem 4.1.1" title="Properties of Vectors">
           <Md>{`
 Let $V$ be a vector space, $\\mathbf{u} \\in V$, and $k$ a scalar. Then:
@@ -169,13 +169,13 @@ Let $V$ be a vector space, $\\mathbf{u} \\in V$, and $k$ a scalar. Then:
           value={space}
           onChange={setSpace}
           options={[
-            { id: "std", label: "Standard R²" },
-            { id: "ex7", label: "Ex. 7: k(u₁,u₂)=(ku₁,0)" },
-            { id: "ex8", label: "Ex. 8: R⁺ (uv, uᵏ)" },
+            { id: "std", label: "Standard RÂ²" },
+            { id: "ex7", label: "Ex. 7: k(uâ‚,uâ‚‚)=(kuâ‚,0)" },
+            { id: "ex8", label: "Ex. 8: Râº (uv, uáµ)" },
           ]}
         />
         <span
-          className={`rounded-full px-2.5 py-0.5 font-sans text-xs font-bold ${
+          className={`rounded-md px-2.5 py-0.5 font-sans text-xs font-bold ${
             allPass
               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
               : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
@@ -189,9 +189,9 @@ Let $V$ be a vector space, $\\mathbf{u} \\in V$, and $k$ a scalar. Then:
       <div className="space-y-3 glass-tile rounded-2xl p-4 sm:p-5">
         {space === "ex8" ? (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <Slider label="u ∈ R⁺" value={uPos} min={0.5} max={5} step={0.5} onChange={setUPos} color={palette.u} />
-            <Slider label="v ∈ R⁺" value={vPos} min={0.5} max={5} step={0.5} onChange={setVPos} color={palette.v} />
-            <Slider label="w ∈ R⁺" value={wPos} min={0.5} max={5} step={0.5} onChange={setWPos} color={palette.w} />
+            <Slider label="u âˆˆ Râº" value={uPos} min={0.5} max={5} step={0.5} onChange={setUPos} color={palette.u} />
+            <Slider label="v âˆˆ Râº" value={vPos} min={0.5} max={5} step={0.5} onChange={setVPos} color={palette.v} />
+            <Slider label="w âˆˆ Râº" value={wPos} min={0.5} max={5} step={0.5} onChange={setWPos} color={palette.w} />
           </div>
         ) : (
           <div className="flex flex-wrap gap-3">
@@ -234,9 +234,9 @@ Let $V$ be a vector space, $\\mathbf{u} \\in V$, and $k$ a scalar. Then:
                 >
                   {r.num}
                 </span>
-                <span className="font-semibold text-[#1C1C1E] dark:text-slate-200">{r.name}</span>
+                <span className="font-semibold text-[#1A1A1A] dark:text-slate-200">{r.name}</span>
               </div>
-              <span className={`font-mono text-[11px] ${r.pass ? "text-[#1C1C1E]/75 dark:text-slate-400" : "font-bold text-rose-700 dark:text-rose-300"}`}>
+              <span className={`font-mono text-[11px] ${r.pass ? "text-[#1A1A1A]/75 dark:text-slate-400" : "font-bold text-rose-700 dark:text-rose-300"}`}>
                 {r.witness}
               </span>
             </div>

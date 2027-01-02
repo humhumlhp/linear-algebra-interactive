@@ -81,7 +81,7 @@ export function useSection15() {
   const leftPane = (
     <div>
       <section id="t15-elem">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Elementary Matrices
         </h3>
         <Callout kind="theorem" tag="Theorem 1.5.1 & 1.5.2" title="Row Operations as Left Multiplication">
@@ -94,8 +94,8 @@ An **elementary matrix** $E$ is obtained by performing a single elementary row o
       </section>
 
       <section id="t15-inv" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
-          Gauss–Jordan Inversion &amp; Equivalence Theorem
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
+          Gaussâ€“Jordan Inversion &amp; Equivalence Theorem
         </h3>
         <Callout
           kind="theorem"
@@ -122,8 +122,8 @@ Reducing $[A \\mid I] \\to [I \\mid A^{-1}]$ applies $E_k \\cdots E_1$ to both h
       </section>
 
       <section id="t15-solve" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
-          Solving Ax = b via A⁻¹
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
+          Solving Ax = b via Aâ»Â¹
         </h3>
         <Callout kind="theorem" tag="Theorem 1.6.2" title="Unique Solution for Invertible Coefficient Matrix">
           <Md>{`
@@ -133,7 +133,7 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
       </section>
 
       <section id="t15-check" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Concept Check</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Concept Check</h3>
         <ConceptCheckList items={CONCEPT_CHECKS_CH1["1.5"]} />
       </section>
     </div>
@@ -146,13 +146,13 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
         onChange={setLab}
         options={[
           { id: "elem", label: "Elementary Playground", badge: "1.5" },
-          { id: "invlab", label: "[A | I] → [I | A⁻¹] & Ax = b", badge: "1.5–1.6" },
+          { id: "invlab", label: "[A | I] â†’ [I | Aâ»Â¹] & Ax = b", badge: "1.5â€“1.6" },
         ]}
       />
 
       {lab === "elem" ? (
         <div className="glass-tile flex flex-col gap-4 rounded-2xl p-4">
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E7E7E9] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
             <select
               value={opType}
               onChange={(e) => setOpType(e.target.value as "swap" | "scale" | "add")}
@@ -160,7 +160,7 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
             >
               <option value="add">Add multiple (R_j + k R_i)</option>
               <option value="scale">Scale row (k R_i)</option>
-              <option value="swap">Swap rows (R_i ↔ R_j)</option>
+              <option value="swap">Swap rows (R_i â†” R_j)</option>
             </select>
 
             <label className="flex items-center gap-1 text-xs">
@@ -216,16 +216,16 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
           </div>
 
           <div className="flex flex-wrap items-start gap-4">
-            <MatrixDisplay label={`Inverse E₀ (${formatRowOp(invOp)})`} matrix={E0} />
-            <MatrixDisplay label="Verification E₀E = I₃" matrix={E0E} />
+            <MatrixDisplay label={`Inverse Eâ‚€ (${formatRowOp(invOp)})`} matrix={E0} />
+            <MatrixDisplay label="Verification Eâ‚€E = Iâ‚ƒ" matrix={E0E} />
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <MetricCard label="Theorem 1.5.1 Check" accent="#059669">
-              {eaMatches ? "EA = RowOp(A) exact match ✓" : "Mismatch"}
+              {eaMatches ? "EA = RowOp(A) exact match âœ“" : "Mismatch"}
             </MetricCard>
             <MetricCard label="Theorem 1.5.2 Check" accent="#059669">
-              E₀ E = I₃ verified ✓
+              Eâ‚€ E = Iâ‚ƒ verified âœ“
             </MetricCard>
           </div>
         </div>
@@ -249,8 +249,8 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
               }
             }}
             presets={[
-              { id: "ex", label: "Invertible 3×3 (det = −1)" },
-              { id: "sing", label: "Singular 3×3 (R2 = 2R1)" },
+              { id: "ex", label: "Invertible 3Ã—3 (det = âˆ’1)" },
+              { id: "sing", label: "Singular 3Ã—3 (R2 = 2R1)" },
             ]}
           />
 
@@ -275,7 +275,7 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
               type="button"
               onClick={() => setStepIdx((s) => Math.min(trace.length, s + 1))}
               disabled={clampedStep >= trace.length}
-              className="rounded-lg bg-[#1C1C1E] px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-[#1C1C1E]"
+              className="rounded-lg bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-[#1A1A1A]"
             >
               Next Step ({clampedStep}/{trace.length})
             </button>
@@ -285,14 +285,14 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
               disabled={clampedStep >= trace.length}
               className="rounded-lg border border-[#2563EB]/40 bg-[#2563EB]/10 px-2.5 py-1 text-xs font-semibold text-[#2563EB] disabled:opacity-40"
             >
-              Jump to [I | A⁻¹]
+              Jump to [I | Aâ»Â¹]
             </button>
           </div>
 
           <MatrixDisplay
             label={
               clampedStep === 0
-                ? "Initial Augmented Matrix [A | I₃]"
+                ? "Initial Augmented Matrix [A | Iâ‚ƒ]"
                 : `Step ${clampedStep}: ${trace[clampedStep - 1].label}`
             }
             matrix={shownAug}
@@ -300,26 +300,26 @@ If $A$ is an invertible $n \\times n$ matrix, then for **every** $\\mathbf{b} \\
             digits={2}
           />
 
-          <div className="rounded-xl border border-[#E7E7E9] bg-white p-3 text-xs dark:border-[#2A2A2E] dark:bg-[#18181B]">
-            <div className="font-semibold text-[#1C1C1E] dark:text-white">
+          <div className="rounded-xl border border-[#E5E5E7] bg-white p-3 text-xs dark:border-[#2A2A2E] dark:bg-[#18181B]">
+            <div className="font-semibold text-[#1A1A1A] dark:text-white">
               Elementary Matrix Factorization (Theorem 1.5.3)
             </div>
             {Ainv ? (
               <p className="mt-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                A = E₁⁻¹ · E₂⁻¹ · … · E_{trace.length}⁻¹ ({trace.length} elementary matrices, det(A) = {fmt(detA, 2)} ≠ 0)
+                A = Eâ‚â»Â¹ Â· Eâ‚‚â»Â¹ Â· â€¦ Â· E_{trace.length}â»Â¹ ({trace.length} elementary matrices, det(A) = {fmt(detA, 2)} â‰  0)
               </p>
             ) : (
               <p className="mt-1 font-mono text-[11px] text-red-600 dark:text-red-400">
-                A is singular (det(A) = 0) — RREF(A) ≠ I₃, so A cannot be factored into elementary matrices.
+                A is singular (det(A) = 0) â€” RREF(A) â‰  Iâ‚ƒ, so A cannot be factored into elementary matrices.
               </p>
             )}
           </div>
 
-          <div className="flex flex-col gap-2 rounded-xl border border-[#E7E7E9] bg-[#FAFAF8] p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
-            <div className="font-sans text-xs font-semibold text-[#1C1C1E] dark:text-white">
-              Invertible System Solver: Solve Ax = b via x = A⁻¹b (Theorem 1.6.2)
+          <div className="flex flex-col gap-2 rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+            <div className="font-sans text-xs font-semibold text-[#1A1A1A] dark:text-white">
+              Invertible System Solver: Solve Ax = b via x = Aâ»Â¹b (Theorem 1.6.2)
             </div>
-            <VecInput label="b =" value={bVec} onChange={setBVec} axisNames={["b₁", "b₂", "b₃"]} />
+            <VecInput label="b =" value={bVec} onChange={setBVec} axisNames={["bâ‚", "bâ‚‚", "bâ‚ƒ"]} />
             {xSol ? (
               <div className="mt-1">
                 <D>{String.raw`\mathbf{x} = A^{-1}\mathbf{b} = ${fmtVec(xSol, 2)}`}</D>

@@ -62,7 +62,7 @@ function TransitionDiagram({
             return (
               <g key={`${i}-${j}`}>
                 <text x={lx} y={ly} textAnchor="middle" className="fill-slate-500 font-mono text-[10px] font-bold">
-                  ↻ {fmt(w, 2)}
+                  â†» {fmt(w, 2)}
                 </text>
               </g>
             );
@@ -156,7 +156,7 @@ export function useSection55() {
   const leftPane = (
     <div>
       <section id="t55-markov">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Markov Chains &amp; Stochastic Matrices</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Markov Chains &amp; Stochastic Matrices</h3>
         <Md>{`
 A **Markov chain** models a system that transitions probabilistically among $n$ states at discrete steps $k = 0, 1, 2, \\dots$. The state probabilities form a **probability vector** $\\mathbf{x}^{(k)}$ (nonnegative entries summing to $1$), governed by a column-stochastic **transition matrix** $P$:
 $$\\mathbf{x}^{(k+1)} = P\\mathbf{x}^{(k)} = P^{k+1}\\mathbf{x}^{(0)}$$
@@ -164,7 +164,7 @@ $$\\mathbf{x}^{(k+1)} = P\\mathbf{x}^{(k)} = P^{k+1}\\mathbf{x}^{(0)}$$
       </section>
 
       <section id="t55-regular" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Regular Chains &amp; Steady-State Convergence</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Regular Chains &amp; Steady-State Convergence</h3>
         <Callout kind="theorem" tag="Theorem 5.5.1" title="Convergence of Regular Markov Chains">
           <Md>{`
 A stochastic matrix $P$ is **regular** if some positive integer power $P^m$ has all **strictly positive** entries. If $P$ is regular, then:
@@ -176,7 +176,7 @@ A stochastic matrix $P$ is **regular** if some positive integer power $P^m$ has 
       </section>
 
       <section id="t55-examples" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Textbook Applications &amp; Non-Regular Contrast</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Textbook Applications &amp; Non-Regular Contrast</h3>
         <Callout
           kind="example"
           tag="Example 8"
@@ -223,16 +223,16 @@ A stochastic matrix $P$ is **regular** if some positive integer power $P^m$ has 
       <div className="glass-tile space-y-3 rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-sans text-xs font-bold text-slate-700 dark:text-slate-200">
-            State Evolution x(k) for k = 0 … 30
+            State Evolution x(k) for k = 0 â€¦ 30
           </span>
           <span
-            className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+            className={`rounded-md px-2.5 py-0.5 font-mono text-[10px] font-bold ${
               regular
                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                 : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
             }`}
           >
-            {regular ? "Regular Chain (Converges ✓)" : "Non-Regular (Periodic ✗)"}
+            {regular ? "Regular Chain (Converges âœ“)" : "Non-Regular (Periodic âœ—)"}
           </span>
         </div>
 
@@ -246,7 +246,7 @@ A stochastic matrix $P$ is **regular** if some positive integer power $P^m$ has 
                 onClick={() => setKStep(stepIdx)}
                 title={`k = ${stepIdx}: (${vec.map((v) => fmt(v, 2)).join(", ")})`}
                 className={`flex h-full flex-1 flex-col-reverse overflow-hidden rounded-sm transition ${
-                  isActive ? "ring-2 ring-[#1C1C1E] dark:ring-white" : "opacity-80 hover:opacity-100"
+                  isActive ? "ring-2 ring-[#1A1A1A] dark:ring-white" : "opacity-80 hover:opacity-100"
                 }`}
               >
                 {vec.map((p, sIdx) => (
@@ -264,9 +264,9 @@ A stochastic matrix $P$ is **regular** if some positive integer power $P^m$ has 
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="rounded-xl bg-[#1C1C1E] px-3.5 py-1.5 font-sans text-xs font-semibold text-white transition hover:bg-[#2563EB]"
+            className="rounded-xl bg-[#1A1A1A] px-3.5 py-1.5 font-sans text-xs font-semibold text-white transition hover:bg-[#2563EB]"
           >
-            {playing ? "Pause" : "Play k = 0→30"}
+            {playing ? "Pause" : "Play k = 0â†’30"}
           </button>
           <div className="min-w-[180px] flex-1">
             <Slider
@@ -304,10 +304,10 @@ A stochastic matrix $P$ is **regular** if some positive integer power $P^m$ has 
         </div>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <MetricCard label={`x(${kStep}) = P^${kStep} x₀`} accent={palette.u}>
+          <MetricCard label={`x(${kStep}) = P^${kStep} xâ‚€`} accent={palette.u}>
             ({currentState.map((v) => fmt(v, 3)).join(", ")})
           </MetricCard>
-          <MetricCard label="Steady-State q: (I − P)q = 0" accent={regular ? palette.good : palette.bad}>
+          <MetricCard label="Steady-State q: (I âˆ’ P)q = 0" accent={regular ? palette.good : palette.bad}>
             {regular && steady ? `(${steady.map((v) => fmt(v, 3)).join(", ")})` : "No convergence (oscillates)"}
           </MetricCard>
         </div>

@@ -62,13 +62,13 @@ function HintReveal({
 }) {
   const [stage, setStage] = useState(0); // 0..hints.length = hints, hints.length+1 = full solution
   return (
-    <div className="space-y-2 border-t border-[#E7E7E9] pt-3 dark:border-[#2A2A2E]">
+    <div className="space-y-3 border-t border-[#E5E5E7] pt-4 dark:border-[#2A2A2E]">
       <div className="flex flex-wrap items-center gap-2">
         {stage < hints.length && (
           <button
             type="button"
             onClick={() => setStage((s) => s + 1)}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1 font-sans text-xs font-semibold text-[#1C1C1E] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-white"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold text-[#1A1A1A] transition-all duration-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-white dark:hover:bg-[#232326]"
           >
             Hint {stage + 1}/{hints.length}
           </button>
@@ -76,7 +76,7 @@ function HintReveal({
         <button
           type="button"
           onClick={() => setStage(stage > hints.length ? 0 : hints.length + 1)}
-          className="rounded-lg border border-[#2563EB]/35 bg-[#2563EB]/10 px-3 py-1 font-sans text-xs font-semibold text-[#1D4ED8] hover:bg-[#2563EB]/15 dark:text-[#93C5FD]"
+          className="rounded-lg border border-[#2563EB]/35 bg-[#2563EB]/10 px-3 py-1.5 font-sans text-xs font-semibold text-[#1D4ED8] transition-all duration-200 hover:bg-[#2563EB]/15 dark:text-[#93C5FD]"
         >
           {stage > hints.length ? "Hide Worked Solution" : "Show Worked Solution"}
         </button>
@@ -85,14 +85,14 @@ function HintReveal({
       {hints.slice(0, Math.min(stage, hints.length)).map((h, i) => (
         <div
           key={i}
-          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-sans text-xs text-amber-950 dark:text-amber-200"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-left font-sans text-sm leading-[1.6] text-amber-950 dark:text-amber-200"
         >
           <strong>Hint {i + 1}:</strong> <Inline>{h}</Inline>
         </div>
       ))}
 
       {stage > hints.length && (
-        <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/[0.07] p-3.5 text-xs">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/[0.07] p-4 text-xs">
           {solution}
         </div>
       )}
@@ -149,11 +149,11 @@ function Chapter1Drills() {
   return (
     <div className="space-y-5">
       {/* 1. Parameterized consistency */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 1.1 · Parameterized Consistency</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">{activeParam.title}</h4>
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">{activeParam.title}</h4>
           </div>
           <div className="flex gap-1.5">
             {CH1_PARAM_SYSTEMS.map((p, i) => (
@@ -166,8 +166,8 @@ function Chapter1Drills() {
                 }}
                 className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold ${
                   i === paramIdx
-                    ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                    : "border border-[#E7E7E9] bg-[#FAFAF8] text-[#74747B] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                    ? "bg-[#2563EB] text-white shadow-xs"
+                    : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#555555] dark:border-[#2A2A2E] dark:bg-[#111113]"
                 }`}
               >
                 Preset {i + 1}
@@ -177,7 +177,7 @@ function Chapter1Drills() {
         </div>
 
         <Tex display className="text-sm">{activeParam.systemTex}</Tex>
-        <p className="font-sans text-xs font-semibold text-[#1C1C1E] dark:text-white">
+        <p className="font-sans text-xs font-semibold text-[#1A1A1A] dark:text-white">
           <Inline>{activeParam.question}</Inline>
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -186,14 +186,14 @@ function Chapter1Drills() {
             const right = idx === activeParam.correctIndex;
             const cls =
               paramPick === null
-                ? "border-[#E7E7E9] bg-[#FAFAF8] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                ? "border-[#E5E5E7] bg-[#FAFAF8] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
                 : picked && right
                   ? "border-emerald-500 bg-emerald-500/15"
                   : picked && !right
                     ? "border-rose-500 bg-rose-500/15"
                     : right
                       ? "border-emerald-500/50 bg-emerald-500/10"
-                      : "border-[#E7E7E9] opacity-65 dark:border-[#2A2A2E]";
+                      : "border-[#E5E5E7] opacity-65 dark:border-[#2A2A2E]";
             return (
               <button
                 key={idx}
@@ -214,18 +214,18 @@ function Chapter1Drills() {
       </div>
 
       {/* 2. Compute A^-1 via [A | I] */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 1.2 · Gauss–Jordan Inversion [A | I]</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Compute <Inline>{"$A^{-1}$"}</Inline> by Reducing <Inline>{"$[A \\mid I] \\to [I \\mid A^{-1}]$"}</Inline>
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeInv}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize Matrix
           </button>
@@ -234,7 +234,7 @@ function Chapter1Drills() {
         <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
           <Tex display className="text-sm">{String.raw`A = ${matLatex(invA, 0)}`}</Tex>
           <div>
-            <div className="mb-1.5 font-mono text-[10px] font-bold uppercase text-[#74747B]">
+            <div className="mb-1.5 font-mono text-[10px] font-bold uppercase text-[#555555]">
               Enter A⁻¹ entries (integers or fractions a/b):
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -250,7 +250,7 @@ function Chapter1Drills() {
                     setInvGuess(next);
                     setInvChecked(false);
                   }}
-                  className="rounded border border-[#E7E7E9] bg-white px-2.5 py-1.5 text-center font-mono text-xs font-semibold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+                  className="rounded border border-[#E5E5E7] bg-white px-2.5 py-1.5 text-center font-mono text-xs font-semibold dark:border-[#2A2A2E] dark:bg-[#18181B]"
                 />
               ))}
             </div>
@@ -280,7 +280,7 @@ function Chapter1Drills() {
           solution={
             <div className="space-y-2">
               <Tex display className="text-xs">{String.raw`A^{-1} = ${matLatex(invTrue, 2)}`}</Tex>
-              <div className="font-mono text-[11px] text-[#74747B]">
+              <div className="font-mono text-[11px] text-[#555555]">
                 Gauss–Jordan steps: {invTrace.map((s) => s.label).join("  →  ")}
               </div>
             </div>
@@ -289,11 +289,11 @@ function Chapter1Drills() {
       </div>
 
       {/* 3. Matrix Equation Algebra */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 1.3 · Matrix Equation Algebra</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Solve for <Inline>{`$${activeEq.solveFor}$`}</Inline>
             </h4>
           </div>
@@ -308,8 +308,8 @@ function Chapter1Drills() {
                 }}
                 className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold ${
                   i === eqIdx
-                    ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                    : "border border-[#E7E7E9] bg-[#FAFAF8] text-[#74747B] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                    ? "bg-[#2563EB] text-white shadow-xs"
+                    : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#555555] dark:border-[#2A2A2E] dark:bg-[#111113]"
                 }`}
               >
                 Equation {i + 1}
@@ -317,7 +317,7 @@ function Chapter1Drills() {
             ))}
           </div>
         </div>
-        <p className="font-sans text-xs text-[#74747B]">
+        <p className="font-sans text-xs text-[#555555]">
           <Inline>{activeEq.assumptions}</Inline>
         </p>
         <Tex display className="text-sm">{activeEq.equation}</Tex>
@@ -327,14 +327,14 @@ function Chapter1Drills() {
             const right = idx === activeEq.correctIndex;
             const cls =
               eqPick === null
-                ? "border-[#E7E7E9] bg-[#FAFAF8] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                ? "border-[#E5E5E7] bg-[#FAFAF8] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
                 : picked && right
                   ? "border-emerald-500 bg-emerald-500/15"
                   : picked && !right
                     ? "border-rose-500 bg-rose-500/15"
                     : right
                       ? "border-emerald-500/50 bg-emerald-500/10"
-                      : "border-[#E7E7E9] opacity-65 dark:border-[#2A2A2E]";
+                      : "border-[#E5E5E7] opacity-65 dark:border-[#2A2A2E]";
             return (
               <button
                 key={idx}
@@ -423,18 +423,18 @@ function Chapter2Drills() {
   return (
     <div className="space-y-5">
       {/* 2.1: 4×4 Determinant */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 2.1 · 4×4 Determinant</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Cofactor Expansion vs. Row Reduction (Anton §2.2 Ex. 4)
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeDet4}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize 4×4
           </button>
@@ -450,7 +450,7 @@ function Chapter2Drills() {
               setDetGuess(e.target.value);
               setDetChecked(false);
             }}
-            className="w-40 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-40 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <button
             type="button"
@@ -483,18 +483,18 @@ function Chapter2Drills() {
       </div>
 
       {/* 2.2: Cramer's Rule + Adjoint */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 2.2 · Cramer&apos;s Rule &amp; Adjoint</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Solve <Inline>{"$A\\mathbf{x} = \\mathbf{b}$"}</Inline> via Cramer&apos;s Rule &amp; Inspect <Inline>{"$\\operatorname{adj}(A)$"}</Inline>
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeCramer}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize System
           </button>
@@ -514,7 +514,7 @@ function Chapter2Drills() {
                 setCramGuess(next);
                 setCramChecked(false);
               }}
-              className="w-36 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+              className="w-36 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
             />
           ))}
           <button
@@ -606,18 +606,18 @@ function Chapter3Drills() {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 3.1 · Multi-Part Vector Drill</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Norm, Distance, Projection <Inline>{"$\\operatorname{proj}_{\\mathbf{w}}\\mathbf{u}$"}</Inline>, and Scalar Triple Product
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeVecs}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize Vectors
           </button>
@@ -636,7 +636,7 @@ function Chapter3Drills() {
               setNormGuess(e.target.value);
               setVecChecked(false);
             }}
-            className="w-36 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-36 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <input
             type="text"
@@ -646,7 +646,7 @@ function Chapter3Drills() {
               setTripleGuess(e.target.value);
               setVecChecked(false);
             }}
-            className="w-36 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-36 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <button
             type="button"
@@ -677,12 +677,12 @@ function Chapter3Drills() {
       </div>
 
       {/* Cube Diagonal Challenge (Ex. 24) */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 3.2 · Anton §3.2 Exercise 24</span>
-        <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+        <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
           Cube Diagonal Angle Challenge
         </h4>
-        <p className="font-sans text-xs text-[#74747B] dark:text-[#A1A1AA]">
+        <p className="font-sans text-xs text-[#555555] dark:text-[#A1A1AA]">
           Place a unit cube at the origin so its main body diagonal is <Inline>{"$\\mathbf{d}=(1,1,1)$"}</Inline>, an adjacent edge is{" "}
           <Inline>{"$\\mathbf{e}_1=(1,0,0)$"}</Inline>, and an adjacent face diagonal is <Inline>{"$\\mathbf{f}=(1,1,0)$"}</Inline>. Find both angles in degrees (to 1 decimal place).
         </p>
@@ -696,7 +696,7 @@ function Chapter3Drills() {
               setEdgeAngleGuess(e.target.value);
               setCubeChecked(false);
             }}
-            className="w-40 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-40 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <input
             type="text"
@@ -706,7 +706,7 @@ function Chapter3Drills() {
               setFaceAngleGuess(e.target.value);
               setCubeChecked(false);
             }}
-            className="w-44 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-44 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <button
             type="button"
@@ -812,18 +812,18 @@ function Chapter4Drills() {
   return (
     <div className="space-y-5">
       {/* 4.1: Coordinate Vector [w]_S */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 4.1 · Coordinates Relative to a Basis</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Find <Inline>{"$[\\mathbf{w}]_S$"}</Inline> (Anton §4.5 Ex. 9)
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeCoord}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize w
           </button>
@@ -846,7 +846,7 @@ function Chapter4Drills() {
                 setCoordGuess(next);
                 setCoordChecked(false);
               }}
-              className="w-28 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+              className="w-28 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
             />
           ))}
           <button
@@ -878,18 +878,18 @@ function Chapter4Drills() {
       </div>
 
       {/* 4.2: Four Fundamental Spaces + Rank-Nullity */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 4.2 · Four Fundamental Spaces &amp; Rank-Nullity</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Find Rank, Nullity, and Bases for <Inline>{"$\\operatorname{row}(A),\\ \\operatorname{col}(A),\\ \\operatorname{null}(A),\\ \\operatorname{null}(A^T)$"}</Inline>
             </h4>
           </div>
           <button
             type="button"
             onClick={toggleFundPreset}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Switch Matrix ({matF.length}×{matF[0].length})
           </button>
@@ -906,7 +906,7 @@ function Chapter4Drills() {
               setRankGuess(e.target.value);
               setFundChecked(false);
             }}
-            className="w-28 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-28 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <input
             type="text"
@@ -916,7 +916,7 @@ function Chapter4Drills() {
               setNullGuess(e.target.value);
               setFundChecked(false);
             }}
-            className="w-28 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-28 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <button
             type="button"
@@ -941,7 +941,7 @@ function Chapter4Drills() {
             `$\\operatorname{rank}(A) + \\operatorname{nullity}(A) = ${matF[0].length}$ and $\\operatorname{rank}(A^T) + \\operatorname{nullity}(A^T) = ${matF.length}$.`,
           ]}
           solution={
-            <div className="space-y-1.5 font-mono text-[11px] text-[#1C1C1E] dark:text-[#E4E4E7]">
+            <div className="space-y-1.5 font-mono text-[11px] text-[#1A1A1A] dark:text-[#E4E4E7]">
               <div>
                 <strong>row(A) basis ({fRow.length}):</strong>{" "}
                 {fRow.map((v) => `(${v.map((x) => fmt(x, 2)).join(", ")})`).join(" , ")}
@@ -1045,18 +1045,18 @@ function Chapter5Drills() {
   return (
     <div className="space-y-5">
       {/* 5.1: Char Poly -> Eigenvalues -> P^-1 A P = D -> A^10 */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 5.1 · Eigenvalues, Diagonalization &amp; A¹⁰</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Characteristic Poly → <Inline>{"$P^{-1}AP = D$"}</Inline> → <Inline>{"$A^{10} = PD^{10}P^{-1}$"}</Inline>
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeDiag2}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize Matrix
           </button>
@@ -1073,7 +1073,7 @@ function Chapter5Drills() {
               setEigGuess1(e.target.value);
               setDiagChecked(false);
             }}
-            className="w-36 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-36 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <input
             type="text"
@@ -1083,7 +1083,7 @@ function Chapter5Drills() {
               setEigGuess2(e.target.value);
               setDiagChecked(false);
             }}
-            className="w-36 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-36 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <button
             type="button"
@@ -1121,11 +1121,11 @@ function Chapter5Drills() {
       </div>
 
       {/* 5.2: Rotation-Scaling A = P C P^-1 */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 5.2 · Real Canonical Rotation-Scaling (Thm 5.3.7–5.3.8)</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Factor <Inline>{"$A = P C P^{-1}$"}</Inline> with <Inline>{"$C = \\begin{bmatrix}a&-b\\\\b&a\\end{bmatrix}$"}</Inline>
             </h4>
           </div>
@@ -1137,8 +1137,8 @@ function Chapter5Drills() {
                 onClick={() => setRotPresetIdx(i)}
                 className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold ${
                   i === rotPresetIdx
-                    ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                    : "border border-[#E7E7E9] bg-[#FAFAF8] text-[#74747B] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                    ? "bg-[#2563EB] text-white shadow-xs"
+                    : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#555555] dark:border-[#2A2A2E] dark:bg-[#111113]"
                 }`}
               >
                 {rp.label}
@@ -1225,18 +1225,18 @@ function Chapter6Drills() {
   return (
     <div className="space-y-5">
       {/* 6.1: Gram–Schmidt & QR */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 6.1 · Gram–Schmidt &amp; QR-Decomposition</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Orthonormalize <Inline>{"$\\{\\mathbf{u}_1, \\mathbf{u}_2, \\mathbf{u}_3\\}$"}</Inline> &amp; Factor <Inline>{"$A = QR$"}</Inline>
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeGs}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize Basis
           </button>
@@ -1255,7 +1255,7 @@ function Chapter6Drills() {
           solution={
             qr ? (
               <div className="space-y-2">
-                <div className="font-mono text-[11px] text-[#1C1C1E] dark:text-[#E4E4E7]">
+                <div className="font-mono text-[11px] text-[#1A1A1A] dark:text-[#E4E4E7]">
                   Orthogonal v_k: {gs.orthogonal.map((v, i) => `v${i + 1}=(${v.map((x) => fmt(x, 3)).join(", ")})`).join(" ; ")}
                 </div>
                 <Tex display className="text-xs">
@@ -1268,18 +1268,18 @@ function Chapter6Drills() {
       </div>
 
       {/* 6.2: Least Squares & Projection */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="glass-panel space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Drill 6.2 · Least-Squares &amp; Orthogonal Projection</span>
-            <h4 className="font-display text-base font-bold text-[#1C1C1E] dark:text-white">
+            <h4 className="font-display text-base font-bold text-[#1A1A1A] dark:text-white">
               Compute <Inline>{"$\\hat{\\mathbf{x}} = (A^TA)^{-1}A^T\\mathbf{b}$"}</Inline> and <Inline>{"$\\operatorname{proj}_W\\mathbf{b} = A\\hat{\\mathbf{x}}$"}</Inline>
             </h4>
           </div>
           <button
             type="button"
             onClick={randomizeLs}
-            className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
+            className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113]"
           >
             Randomize b
           </button>
@@ -1298,7 +1298,7 @@ function Chapter6Drills() {
               setX1Guess(e.target.value);
               setLsChecked(false);
             }}
-            className="w-44 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-44 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <input
             type="text"
@@ -1308,7 +1308,7 @@ function Chapter6Drills() {
               setX2Guess(e.target.value);
               setLsChecked(false);
             }}
-            className="w-44 rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
+            className="w-44 rounded-lg border border-[#E5E5E7] bg-white px-3 py-1.5 font-mono text-xs font-bold dark:border-[#2A2A2E] dark:bg-[#18181B]"
           />
           <button
             type="button"

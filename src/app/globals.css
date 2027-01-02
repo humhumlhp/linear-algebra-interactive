@@ -133,7 +133,7 @@ input[type="range"].slider {
 input[type="range"].slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  border: 1px solid #E7E7E9;
+  border: 1px solid #E5E5E7;
   background-color: #FAFAF8;
 }
 .dark input[type="range"].slider::-webkit-slider-runnable-track {
@@ -146,9 +146,9 @@ input[type="range"].slider::-webkit-slider-thumb {
   width: 16px;
   appearance: none;
   border-radius: 9999px;
-  border: 1px solid #1C1C1E;
+  border: 1px solid #1A1A1A;
   background-color: #FFFFFF;
-  transition: background-color 150ms;
+  transition: background-color 200ms, border-color 200ms;
 }
 input[type="range"].slider::-webkit-slider-thumb:hover {
   background-color: #2563EB;
@@ -160,7 +160,7 @@ input[type="range"].slider::-webkit-slider-thumb:hover {
 input[type="range"].slider::-moz-range-track {
   height: 6px;
   border-radius: 9999px;
-  border: 1px solid #E7E7E9;
+  border: 1px solid #E5E5E7;
   background-color: #FAFAF8;
 }
 .dark input[type="range"].slider::-moz-range-track {
@@ -171,7 +171,7 @@ input[type="range"].slider::-moz-range-thumb {
   height: 16px;
   width: 16px;
   border-radius: 9999px;
-  border: 1px solid #1C1C1E;
+  border: 1px solid #1A1A1A;
   background-color: #FFFFFF;
 }
 input[type="range"].slider::-moz-range-thumb:hover {

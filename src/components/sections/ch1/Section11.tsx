@@ -45,14 +45,14 @@ const SYSTEMS_2D: Record<
     eq1: [1, -1, 1],
     eq2: [1, -1, -2],
     summary: "Parallel distinct lines never meet (inconsistent system).",
-    solutionText: "∅ (inconsistent)",
+    solutionText: "âˆ… (inconsistent)",
   },
   infinite: {
     label: "Infinitely many",
     eq1: [1, -1, 1],
     eq2: [2, -2, 2],
-    summary: "Coincident lines share every point along x − y = 1.",
-    solutionText: "(x, y) = (1 + t, t), t ∈ ℝ",
+    summary: "Coincident lines share every point along x âˆ’ y = 1.",
+    solutionText: "(x, y) = (1 + t, t), t âˆˆ â„",
   },
 };
 
@@ -81,12 +81,12 @@ const SYSTEMS_3D: Record<
   none: {
     label: "No solution (inconsistent)",
     planes: [
-      { point: [0, 0, -1.5], normal: [0, 0, 1], eq: "z = −1.5", colorIdx: 0 },
+      { point: [0, 0, -1.5], normal: [0, 0, 1], eq: "z = âˆ’1.5", colorIdx: 0 },
       { point: [0, 0, 0.5], normal: [0, 0, 1], eq: "z = 0.5", colorIdx: 1 },
       { point: [0, 0, 2.2], normal: [0, 0, 1], eq: "z = 2.2", colorIdx: 2 },
     ],
     summary: "Parallel distinct planes have no point in common.",
-    solutionText: "∅ (inconsistent)",
+    solutionText: "âˆ… (inconsistent)",
   },
   infinite: {
     label: "Infinitely many",
@@ -97,7 +97,7 @@ const SYSTEMS_3D: Record<
     ],
     intersectionLine: { point: [0, 0, 0], dir: [0, 0, 1] },
     summary: "Three planes intersect along a common line (the z-axis).",
-    solutionText: "(x, y, z) = (0, 0, t), t ∈ ℝ",
+    solutionText: "(x, y, z) = (0, 0, t), t âˆˆ â„",
   },
 };
 
@@ -179,7 +179,7 @@ export function useSection11() {
   const leftPane = (
     <div>
       <section id="t11-geom">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Linear Systems &amp; Solution Geometry
         </h3>
         <Callout kind="theorem" tag="Theorem 1.6.1" title="Number of Solutions of a Linear System">
@@ -195,12 +195,12 @@ Every system of linear equations over $\\mathbb{R}$ has **zero**, **exactly one*
       </section>
 
       <section id="t11-rref" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
-          Gaussian &amp; Gauss–Jordan Elimination (REF / RREF)
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
+          Gaussian &amp; Gaussâ€“Jordan Elimination (REF / RREF)
         </h3>
         <Callout kind="definition" title="The 4 Reduced Row Echelon Form (RREF) Rules">
           <Md>{`
-A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **reduced row echelon form (RREF)** if it satisfies all four:
+A matrix is in **row echelon form (REF)** if it satisfies rules 1â€“3, and in **reduced row echelon form (RREF)** if it satisfies all four:
 1. **Leading 1's:** The first nonzero entry in any nonzero row is $1$.
 2. **Zero rows at bottom:** Any row consisting entirely of zeros lies below all nonzero rows.
 3. **Staircase:** In successive nonzero rows, the leading $1$ in the lower row occurs farther to the right.
@@ -227,7 +227,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
       </section>
 
       <section id="t11-check" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Concept Check</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Concept Check</h3>
         <ConceptCheckList items={CONCEPT_CHECKS_CH1["1.1"]} />
       </section>
     </div>
@@ -273,7 +273,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
           />
 
           {dim === "2d" ? (
-            <div className="h-[340px] w-full overflow-hidden rounded-xl border border-[#E7E7E9] dark:border-[#2A2A2E]">
+            <div className="h-[340px] w-full overflow-hidden rounded-xl border border-[#E5E5E7] dark:border-[#2A2A2E]">
               <Canvas2D
                 range={5}
                 className="h-[340px] w-full"
@@ -295,7 +295,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
               />
             </div>
           ) : (
-            <div className="h-[340px] w-full overflow-hidden rounded-xl border border-[#E7E7E9] dark:border-[#2A2A2E]">
+            <div className="h-[340px] w-full overflow-hidden rounded-xl border border-[#E5E5E7] dark:border-[#2A2A2E]">
               <Scene3D cameraPosition={[6, 5, 6]}>
                 {cur3D.planes.map((pl, idx) => (
                   <PlanePatch3D
@@ -340,7 +340,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
             activeId={presetKey}
             onSelect={(id) => loadPreset(id as "ex3" | "ex4inc" | "ex4par")}
             presets={[
-              { id: "ex3", label: "Ex. 3: Unique (3,−1,0,5)" },
+              { id: "ex3", label: "Ex. 3: Unique (3,âˆ’1,0,5)" },
               { id: "ex4inc", label: "Ex. 4(a): Inconsistent" },
               { id: "ex4par", label: "Ex. 4(b): Parametric" },
             ]}
@@ -356,7 +356,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
             />
 
             <div className="flex min-w-[210px] flex-1 flex-col gap-2">
-              <div className="font-sans text-xs font-semibold text-[#1C1C1E] dark:text-white">
+              <div className="font-sans text-xs font-semibold text-[#1A1A1A] dark:text-white">
                 Live RREF Rule Checklist
               </div>
               {[
@@ -373,22 +373,22 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
                       : "border-slate-300/60 bg-white/60 text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
                   }`}
                 >
-                  <span className="font-mono font-bold">{rule.ok ? "✓" : "○"}</span>
+                  <span className="font-mono font-bold">{rule.ok ? "âœ“" : "â—‹"}</span>
                   <span>{rule.text}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E7E7E9] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
             <select
               value={opType}
               onChange={(e) => setOpType(e.target.value as "swap" | "scale" | "add")}
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-[#1C1C1E] dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-[#1A1A1A] dark:border-white/15 dark:bg-white/10 dark:text-white"
             >
               <option value="add">Row replacement (R_j + k R_i)</option>
               <option value="scale">Scale row (k R_i)</option>
-              <option value="swap">Swap rows (R_i ↔ R_j)</option>
+              <option value="swap">Swap rows (R_i â†” R_j)</option>
             </select>
 
             <label className="flex items-center gap-1 text-xs">
@@ -439,7 +439,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
             <button
               type="button"
               onClick={applyManualOp}
-              className="rounded-lg bg-[#1C1C1E] px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-[#1C1C1E]"
+              className="rounded-lg bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-[#1A1A1A]"
             >
               Apply Op
             </button>
@@ -455,7 +455,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
               type="button"
               onClick={solveToRref}
               disabled={autoTrace.length === 0}
-              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-[#1C1C1E] disabled:opacity-40 dark:border-white/15 dark:text-white"
+              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-[#1A1A1A] disabled:opacity-40 dark:border-white/15 dark:text-white"
             >
               Finish RREF
             </button>
@@ -470,7 +470,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <MetricCard label="Form Status" accent={rrefCheck.isRref ? "#059669" : palette.u}>
-              {rrefCheck.isRref ? "RREF Achieved ✓" : rrefCheck.isRef ? "REF (not yet RREF)" : "Not yet in REF"}
+              {rrefCheck.isRref ? "RREF Achieved âœ“" : rrefCheck.isRef ? "REF (not yet RREF)" : "Not yet in REF"}
             </MetricCard>
             <MetricCard label="Consistency" accent={isInconsistent ? "#DC2626" : "#059669"}>
               {isInconsistent
@@ -478,13 +478,13 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
                 : rrefCheck.isRref && rrefCheck.pivotPositions.length === coeffCols
                   ? `Unique: (${matrix.slice(0, coeffCols).map((r) => fmt(r[coeffCols], 2)).join(", ")})`
                   : rrefCheck.isRref
-                    ? "Consistent · Infinitely many (free variable)"
+                    ? "Consistent Â· Infinitely many (free variable)"
                     : "Reduce further to read solution"}
             </MetricCard>
           </div>
 
           {history.length > 0 && (
-            <div className="rounded-xl border border-[#E7E7E9] bg-white px-3 py-2 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+            <div className="rounded-xl border border-[#E5E5E7] bg-white px-3 py-2 dark:border-[#2A2A2E] dark:bg-[#18181B]">
               <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Operation Log ({history.length})
               </div>
@@ -492,7 +492,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
                 {history.map((h, i) => (
                   <span
                     key={i}
-                    className="rounded-md bg-[#FAFAF8] px-2 py-0.5 font-mono text-[11px] text-[#1C1C1E] dark:bg-white/10 dark:text-slate-200"
+                    className="rounded-md bg-[#FAFAF8] px-2 py-0.5 font-mono text-[11px] text-[#1A1A1A] dark:bg-white/10 dark:text-slate-200"
                   >
                     {i + 1}. {h}
                   </span>
@@ -504,7 +504,7 @@ A matrix is in **row echelon form (REF)** if it satisfies rules 1–3, and in **
       )}
 
       {lab === "rref" && (
-        <div className="rounded-xl border border-[#E7E7E9] bg-white p-3 text-xs text-slate-600 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-slate-300">
+        <div className="rounded-xl border border-[#E5E5E7] bg-white p-3 text-xs text-slate-600 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-slate-300">
           <D>{String.raw`\text{Elementary row operations preserve the solution set of } A\mathbf{x}=\mathbf{b}.`}</D>
         </div>
       )}

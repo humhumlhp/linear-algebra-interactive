@@ -81,7 +81,7 @@ export function useSection21() {
   const leftPane = (
     <div>
       <section id="t21-cofactor">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Minors, Cofactors &amp; Cofactor Expansion
         </h3>
         <Callout kind="theorem" tag="Theorem 2.1.1" title="Cofactor Expansion Along Any Row or Column">
@@ -96,25 +96,25 @@ Always pick a row or column with the most zeros!
       </section>
 
       <section id="t21-arrow" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
-          The 2 × 2 and 3 × 3 Arrow Rule
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
+          The 2 Ã— 2 and 3 Ã— 3 Arrow Rule
         </h3>
         <Callout
           kind="remark"
-          title="Arrow Rule Fails for 4 × 4 and Higher!"
+          title="Arrow Rule Fails for 4 Ã— 4 and Higher!"
           action={{
             label: "Open Arrow Rule Visualizer",
             onClick: () => setLab("arrow"),
           }}
         >
           <Md>{`
-For $2 \\times 2$ and $3 \\times 3$ matrices, summing downward-right diagonal products minus downward-left diagonal products gives $\\det(A)$. **Never** use this shortcut for $4 \\times 4$ or larger matrices — a $4 \\times 4$ determinant has $4! = 24$ terms, not $8$.
+For $2 \\times 2$ and $3 \\times 3$ matrices, summing downward-right diagonal products minus downward-left diagonal products gives $\\det(A)$. **Never** use this shortcut for $4 \\times 4$ or larger matrices â€” a $4 \\times 4$ determinant has $4! = 24$ terms, not $8$.
           `}</Md>
         </Callout>
       </section>
 
       <section id="t21-tri" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Triangular Determinant Shortcut
         </h3>
         <Callout
@@ -122,7 +122,7 @@ For $2 \\times 2$ and $3 \\times 3$ matrices, summing downward-right diagonal pr
           tag="Theorem 2.1.2"
           title="Determinant of a Triangular Matrix"
           action={{
-            label: "Load 4×4 Lower Triangular Preset",
+            label: "Load 4Ã—4 Lower Triangular Preset",
             onClick: loadTriangular4x4,
           }}
         >
@@ -134,7 +134,7 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
       </section>
 
       <section id="t21-check" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Concept Check</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Concept Check</h3>
         <ConceptCheckList items={CONCEPT_CHECKS_CH2["2.1"]} />
       </section>
     </div>
@@ -147,7 +147,7 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
         onChange={setLab}
         options={[
           { id: "cofactor", label: "Cofactor & Minor Explorer", badge: "Thm 2.1.1" },
-          { id: "arrow", label: "2×2 / 3×3 Arrow Rule", badge: "Visual" },
+          { id: "arrow", label: "2Ã—2 / 3Ã—3 Arrow Rule", badge: "Visual" },
         ]}
       />
 
@@ -157,13 +157,13 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
             activeId={size === 4 ? "tri4" : "m3"}
             onSelect={(id) => (id === "tri4" ? loadTriangular4x4() : load3x3())}
             presets={[
-              { id: "m3", label: "3×3 General (det = −1)" },
-              { id: "tri4", label: "4×4 Lower Triangular (Thm 2.1.2)" },
+              { id: "m3", label: "3Ã—3 General (det = âˆ’1)" },
+              { id: "tri4", label: "4Ã—4 Lower Triangular (Thm 2.1.2)" },
             ]}
           />
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-[#1C1C1E] dark:text-white">Expand along:</span>
+            <span className="text-xs font-semibold text-[#1A1A1A] dark:text-white">Expand along:</span>
             {Array.from({ length: A.length }, (_, i) => (
               <button
                 key={`r-${i}`}
@@ -173,7 +173,7 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
                   setExpIdx(i);
                   setFocusTermIdx(0);
                 }}
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
+                className={`rounded-md px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
                   expKind === "row" && safeIdx === i
                     ? "bg-[#2563EB] text-white"
                     : "border border-slate-300 bg-white text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
@@ -191,7 +191,7 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
                   setExpIdx(j);
                   setFocusTermIdx(0);
                 }}
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
+                className={`rounded-md px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
                   expKind === "col" && safeIdx === j
                     ? "bg-[#059669] text-white"
                     : "border border-slate-300 bg-white text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
@@ -203,15 +203,15 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
           </div>
 
           <div className="flex flex-wrap items-start gap-4">
-            <MatrixGridInput label={`Matrix A (${A.length}×${A.length})`} matrix={A} onChange={setA} />
+            <MatrixGridInput label={`Matrix A (${A.length}Ã—${A.length})`} matrix={A} onChange={setA} />
 
             {/* Checkerboard sign pattern */}
             <div className="inline-flex flex-col gap-1.5">
               <span className="font-sans text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Checkerboard (−1)ⁱ⁺ʲ
+                Checkerboard (âˆ’1)â±âºÊ²
               </span>
               <div
-                className="grid gap-1 rounded-lg border border-[#E7E7E9] bg-white p-2 dark:border-[#2A2A2E] dark:bg-[#18181B]"
+                className="grid gap-1 rounded-lg border border-[#E5E5E7] bg-white p-2 dark:border-[#2A2A2E] dark:bg-[#18181B]"
                 style={{ gridTemplateColumns: `repeat(${A.length}, minmax(0, 1fr))` }}
               >
                 {A.map((row, i) =>
@@ -229,7 +229,7 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
                             : "bg-[#FAFAF8] text-slate-400 dark:bg-white/5"
                         }`}
                       >
-                        {isPlus ? "+" : "−"}
+                        {isPlus ? "+" : "âˆ’"}
                       </div>
                     );
                   }),
@@ -253,13 +253,13 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
                 onClick={() => setFocusTermIdx(idx)}
                 className={`rounded-xl border px-2.5 py-1.5 text-left font-mono text-[11px] transition ${
                   idx === focusTermIdx
-                    ? "border-[#2563EB] bg-[#2563EB]/10 text-[#1C1C1E] dark:text-white"
-                    : "border-[#E7E7E9] bg-white text-slate-600 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-slate-300"
+                    ? "border-[#2563EB] bg-[#2563EB]/10 text-[#1A1A1A] dark:text-white"
+                    : "border-[#E5E5E7] bg-white text-slate-600 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-slate-300"
                 }`}
               >
                 <div>
-                  a<sub>{t.i + 1},{t.j + 1}</sub> = {fmt(t.entry, 1)} · C<sub>{t.i + 1},{t.j + 1}</sub> ={" "}
-                  {t.sign > 0 ? "+" : "−"}({fmt(t.minor, 1)}) = {fmt(t.cofactor, 1)}
+                  a<sub>{t.i + 1},{t.j + 1}</sub> = {fmt(t.entry, 1)} Â· C<sub>{t.i + 1},{t.j + 1}</sub> ={" "}
+                  {t.sign > 0 ? "+" : "âˆ’"}({fmt(t.minor, 1)}) = {fmt(t.cofactor, 1)}
                 </div>
                 <div className="font-bold text-[#2563EB]">term = {fmt(t.product, 2)}</div>
               </button>
@@ -272,15 +272,15 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
             </MetricCard>
             <MetricCard label="Triangular Shortcut (Thm 2.1.2)" accent={cls.isTriangular ? "#059669" : undefined}>
               {cls.isTriangular
-                ? `${A.map((r, i) => fmt(r[i], 1)).join(" × ")} = ${fmt(expansion.determinant, 2)} ✓`
-                : "Not triangular — using cofactor sum"}
+                ? `${A.map((r, i) => fmt(r[i], 1)).join(" Ã— ")} = ${fmt(expansion.determinant, 2)} âœ“`
+                : "Not triangular â€” using cofactor sum"}
             </MetricCard>
           </div>
         </div>
       ) : (
         <div className="glass-tile flex flex-col gap-4 rounded-2xl p-4">
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
-            ⚠ Warning: The diagonal arrow trick works ONLY for 2×2 and 3×3 matrices — it FAILS for 4×4 and higher!
+            âš  Warning: The diagonal arrow trick works ONLY for 2Ã—2 and 3Ã—3 matrices â€” it FAILS for 4Ã—4 and higher!
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -288,21 +288,21 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
               value={String(arrowSize) as "2" | "3"}
               onChange={(v) => setArrowSize(v === "2" ? 2 : 3)}
               options={[
-                { id: "2", label: "2×2 Arrow Rule" },
-                { id: "3", label: "3×3 Arrow Rule (Sarrus)" },
+                { id: "2", label: "2Ã—2 Arrow Rule" },
+                { id: "3", label: "3Ã—3 Arrow Rule (Sarrus)" },
               ]}
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <MatrixGridInput
-              label={`Editable ${arrowSize}×${arrowSize} Matrix`}
+              label={`Editable ${arrowSize}Ã—${arrowSize} Matrix`}
               matrix={arrowMat}
               onChange={(m) => (arrowSize === 2 ? setArrowMat2(m) : setArrowMat3(m))}
             />
 
             {/* Visual diagonal arrow overlay SVG */}
-            <div className="rounded-xl border border-[#E7E7E9] bg-white p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+            <div className="rounded-xl border border-[#E5E5E7] bg-white p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
               <svg
                 viewBox={arrowSize === 2 ? "0 0 180 120" : "0 0 310 150"}
                 className={arrowSize === 2 ? "h-28 w-44" : "h-36 w-72"}
@@ -318,7 +318,7 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
                           x={45 + j * 90}
                           y={38 + i * 56}
                           textAnchor="middle"
-                          className="fill-[#1C1C1E] font-mono text-sm font-bold dark:fill-white"
+                          className="fill-[#1A1A1A] font-mono text-sm font-bold dark:fill-white"
                         >
                           {fmt(arrowMat2[i][j], 1)}
                         </text>
@@ -360,7 +360,7 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
                           y={34 + i * 46}
                           textAnchor="middle"
                           className={`font-mono text-xs font-bold ${
-                            j >= 3 ? "fill-slate-400" : "fill-[#1C1C1E] dark:fill-white"
+                            j >= 3 ? "fill-slate-400" : "fill-[#1A1A1A] dark:fill-white"
                           }`}
                         >
                           {fmt(arrowMat3[i][j % 3], 1)}
@@ -377,10 +377,10 @@ $$\\det(A) = a_{11} a_{22} \\cdots a_{nn}$$
             <MetricCard label="Down-Right (+) Diagonals" accent="#059669">
               {arrowBreakdown.pos}
             </MetricCard>
-            <MetricCard label="Down-Left (−) Diagonals" accent="#DC2626">
+            <MetricCard label="Down-Left (âˆ’) Diagonals" accent="#DC2626">
               {arrowBreakdown.neg}
             </MetricCard>
-            <MetricCard label="det(A) = (+) − (−)" accent="#2563EB">
+            <MetricCard label="det(A) = (+) âˆ’ (âˆ’)" accent="#2563EB">
               {fmt(arrowDet, 2)}
             </MetricCard>
           </div>

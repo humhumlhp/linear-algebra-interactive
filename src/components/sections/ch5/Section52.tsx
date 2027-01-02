@@ -38,16 +38,16 @@ export function useSection52() {
   const leftPane = (
     <div>
       <section id="t52-def">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Diagonalization</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Diagonalization</h3>
         <Callout kind="theorem" tag="Theorem 5.2.1" title="Diagonalizability Criterion">
           <Md>{`
-An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible matrix $P$ such that $P^{-1}AP = D$ is diagonal (equivalently $A = PDP^{-1}$). This holds if and only if $A$ has **$n$ linearly independent eigenvectors** — which become the columns of $P$, with their corresponding eigenvalues on the diagonal of $D$.
+An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible matrix $P$ such that $P^{-1}AP = D$ is diagonal (equivalently $A = PDP^{-1}$). This holds if and only if $A$ has **$n$ linearly independent eigenvectors** â€” which become the columns of $P$, with their corresponding eigenvalues on the diagonal of $D$.
           `}</Md>
         </Callout>
         <Callout
           kind="example"
           tag="Example 1"
-          title="Diagonalizing a 3 × 3 Matrix"
+          title="Diagonalizing a 3 Ã— 3 Matrix"
           action={{
             label: "Load Example 1",
             onClick: () => {
@@ -64,7 +64,7 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
       </section>
 
       <section id="t52-mult" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Distinct Eigenvalues &amp; Defective Matrices</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Distinct Eigenvalues &amp; Defective Matrices</h3>
         <Callout kind="theorem" tag="Theorems 5.2.2 & 5.2.4" title="Multiplicity Criterion">
           <Md>{`
 - If $A$ has **$n$ distinct eigenvalues**, then $A$ is automatically diagonalizable (Theorem 5.2.2).
@@ -85,16 +85,16 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
           }}
         >
           <M>{String.raw`A = \begin{bmatrix}1&0&0\\1&2&0\\-3&5&2\end{bmatrix}`}</M> has the exact same characteristic equation{" "}
-          <M>{String.raw`(\lambda-1)(\lambda-2)^2 = 0`}</M>, yet <M>{String.raw`\dim(E_2) = 1 < 2`}</M> — so it has only 2 independent eigenvectors and **cannot** be diagonalized.
+          <M>{String.raw`(\lambda-1)(\lambda-2)^2 = 0`}</M>, yet <M>{String.raw`\dim(E_2) = 1 < 2`}</M> â€” so it has only 2 independent eigenvectors and **cannot** be diagonalized.
         </Callout>
       </section>
 
       <section id="t52-pow" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Fast Matrix Powers</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Fast Matrix Powers</h3>
         <Callout
           kind="theorem"
           tag="Theorem 5.2.3 & Ex. 6"
-          title="Computing Aᵏ via Diagonalization"
+          title="Computing Aáµ via Diagonalization"
           action={{
             label: "Open Power Speedup Lab",
             onClick: () => {
@@ -118,8 +118,8 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
         value={lab}
         onChange={setLab}
         options={[
-          { id: "pipeline", label: "A = PDP⁻¹ Pipeline", badge: "4 Steps" },
-          { id: "powers", label: "Matrix Power Speedup", badge: "Aᵏ" },
+          { id: "pipeline", label: "A = PDPâ»Â¹ Pipeline", badge: "4 Steps" },
+          { id: "powers", label: "Matrix Power Speedup", badge: "Aáµ" },
         ]}
       />
 
@@ -145,10 +145,10 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
           />
 
           <div className="flex flex-wrap items-start gap-4">
-            <MatrixGridInput label="Matrix A (3×3)" matrix={A} onChange={setA} min={-9} max={9} />
+            <MatrixGridInput label="Matrix A (3Ã—3)" matrix={A} onChange={setA} min={-9} max={9} />
             <div className="flex-1 space-y-2">
               <MetricCard label="Diagonalizable?" accent={diag.diagonalizable ? palette.good : palette.bad}>
-                {diag.diagonalizable ? "YES — Diagonalizable ✓" : "NO — Defective ✗"}
+                {diag.diagonalizable ? "YES â€” Diagonalizable âœ“" : "NO â€” Defective âœ—"}
               </MetricCard>
               <p className="font-sans text-xs text-slate-600 dark:text-slate-300">{diag.reason}</p>
             </div>
@@ -159,10 +159,10 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
               {diag.groups.map((g, i) => (
                 <MetricCard
                   key={i}
-                  label={`λ = ${fmt(g.lambda, 2)}`}
+                  label={`Î» = ${fmt(g.lambda, 2)}`}
                   accent={g.geometricMultiplicity === g.algebraicMultiplicity ? palette.good : palette.bad}
                 >
-                  alg mult: {g.algebraicMultiplicity} · geom mult: {g.geometricMultiplicity}
+                  alg mult: {g.algebraicMultiplicity} Â· geom mult: {g.geometricMultiplicity}
                 </MetricCard>
               ))}
             </div>
@@ -173,7 +173,7 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
               <div className="mb-1 font-sans text-[11px] font-bold uppercase text-slate-500">Eigenspace Bases:</div>
               {diag.groups.map((g, i) => (
                 <div key={i} className="my-0.5">
-                  λ = {fmt(g.lambda, 2)}: {g.basis.map((b) => fmtVec(b, 2)).join(", ")}
+                  Î» = {fmt(g.lambda, 2)}: {g.basis.map((b) => fmtVec(b, 2)).join(", ")}
                 </div>
               ))}
             </div>
@@ -183,7 +183,7 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
             <div className="flex flex-wrap items-start gap-4">
               <MatrixDisplay label={`P (det = ${fmt(det(diag.P), 2)})`} matrix={diag.P} />
               <MatrixDisplay label="D" matrix={diag.D} />
-              {diag.Pinv && <MatrixDisplay label="P⁻¹" matrix={diag.Pinv} />}
+              {diag.Pinv && <MatrixDisplay label="Pâ»Â¹" matrix={diag.Pinv} />}
             </div>
           )}
 
@@ -212,9 +212,9 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
                 key={val}
                 type="button"
                 onClick={() => setKPow(val)}
-                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
+                className={`rounded-md border px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
                   kPow === val
-                    ? "border-[#1C1C1E] bg-[#1C1C1E] text-white"
+                    ? "border-[#1A1A1A] bg-[#1A1A1A] text-white"
                     : "border-slate-300 bg-white text-slate-700 hover:border-slate-500 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
                 }`}
               >
@@ -226,10 +226,10 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
           <D>{String.raw`A^{${kPow}} = P D^{${kPow}} P^{-1}`}</D>
 
           <div className="grid grid-cols-2 gap-2">
-            <MetricCard label="Direct A·A···A (3×3 mults)" accent={palette.warn}>
+            <MetricCard label="Direct AÂ·AÂ·Â·Â·A (3Ã—3 mults)" accent={palette.warn}>
               {Math.max(0, kPow - 1)} matrix mults ({Math.max(0, kPow - 1) * 27} scalar ops)
             </MetricCard>
-            <MetricCard label="Diagonalized PDᵏP⁻¹" accent={palette.good}>
+            <MetricCard label="Diagonalized PDáµPâ»Â¹" accent={palette.good}>
               {diag.diagonalizable ? "3 scalar powers + 2 mults (constant O(1)!)" : "Unavailable (defective)"}
             </MetricCard>
           </div>
@@ -237,10 +237,10 @@ An $n \\times n$ matrix $A$ is **diagonalizable** if there exists an invertible 
           <div className="flex flex-wrap items-start gap-4">
             <MatrixDisplay label={`Direct A^${kPow}`} matrix={directPow} digits={0} />
             {fastPow ? (
-              <MatrixDisplay label={`Fast P D^${kPow} P⁻¹`} matrix={fastPow} digits={0} />
+              <MatrixDisplay label={`Fast P D^${kPow} Pâ»Â¹`} matrix={fastPow} digits={0} />
             ) : (
               <MetricCard label="Fast Power" accent={palette.bad}>
-                Matrix is not diagonalizable — load Example 1 or Distinct preset.
+                Matrix is not diagonalizable â€” load Example 1 or Distinct preset.
               </MetricCard>
             )}
           </div>

@@ -59,7 +59,7 @@ export function useSection17() {
   const leftPane = (
     <div>
       <section id="t17-diag">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Diagonal &amp; Triangular Matrices
         </h3>
         <Callout kind="theorem" tag="Theorem 1.7.1" title="Algebra of Triangular Matrices">
@@ -73,10 +73,10 @@ export function useSection17() {
       </section>
 
       <section id="t17-sym" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Symmetric Matrices &amp; <M>{String.raw`AA^T`}</M>
         </h3>
-        <Callout kind="theorem" tag="Theorems 1.7.2–1.7.4" title="Properties of Symmetric Matrices">
+        <Callout kind="theorem" tag="Theorems 1.7.2â€“1.7.4" title="Properties of Symmetric Matrices">
           <Md>{`
 A square matrix $A$ is **symmetric** if $A = A^T$.
 - For **any** matrix $A$ (even non-symmetric or rectangular), both $AA^T$ and $A^TA$ are always symmetric.
@@ -87,7 +87,7 @@ A square matrix $A$ is **symmetric** if $A = A^T$.
       </section>
 
       <section id="t17-check" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Concept Check</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Concept Check</h3>
         <ConceptCheckList items={CONCEPT_CHECKS_CH1["1.7"]} />
       </section>
     </div>
@@ -97,7 +97,7 @@ A square matrix $A$ is **symmetric** if $A = A^T$.
     { label: "Diagonal", active: cls.isDiagonal },
     { label: "Upper Triangular", active: cls.isUpperTriangular },
     { label: "Lower Triangular", active: cls.isLowerTriangular },
-    { label: "Symmetric (A = Aᵀ)", active: cls.isSymmetric },
+    { label: "Symmetric (A = Aáµ€)", active: cls.isSymmetric },
     { label: "Skew-Symmetric", active: cls.isSkewSymmetric },
   ];
 
@@ -117,22 +117,22 @@ A square matrix $A$ is **symmetric** if $A = A^T$.
         />
 
         <div className="flex flex-wrap items-start gap-4">
-          <MatrixGridInput label="Inspect 3×3 Matrix A" matrix={A} onChange={setA} />
+          <MatrixGridInput label="Inspect 3Ã—3 Matrix A" matrix={A} onChange={setA} />
           <div className="flex flex-1 flex-col gap-2">
-            <div className="font-sans text-xs font-semibold text-[#1C1C1E] dark:text-white">
+            <div className="font-sans text-xs font-semibold text-[#1A1A1A] dark:text-white">
               Live Structure Badges
             </div>
             <div className="flex flex-wrap gap-1.5">
               {badges.map((b) => (
                 <span
                   key={b.label}
-                  className={`rounded-full border px-2.5 py-0.5 font-sans text-[11px] font-semibold ${
+                  className={`rounded-md border px-2.5 py-0.5 font-sans text-[11px] font-semibold ${
                     b.active
                       ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                       : "border-slate-300/60 bg-white/50 text-slate-400 dark:border-white/10 dark:bg-white/5"
                   }`}
                 >
-                  {b.active ? "✓ " : "· "}
+                  {b.active ? "âœ“ " : "Â· "}
                   {b.label}
                 </span>
               ))}
@@ -145,28 +145,28 @@ A square matrix $A$ is **symmetric** if $A = A^T$.
 
         <div className="flex flex-wrap items-start gap-4">
           <MatrixDisplay
-            label={`A² = A·A (${A2Cls.isUpperTriangular ? "Upper Tri" : A2Cls.isLowerTriangular ? "Lower Tri" : "General"})`}
+            label={`AÂ² = AÂ·A (${A2Cls.isUpperTriangular ? "Upper Tri" : A2Cls.isLowerTriangular ? "Lower Tri" : "General"})`}
             matrix={A2}
           />
           {Ainv && invCls ? (
             <MatrixDisplay
-              label={`A⁻¹ (${invCls.isUpperTriangular ? "Upper Tri" : invCls.isLowerTriangular ? "Lower Tri" : invCls.isSymmetric ? "Symmetric" : "General"})`}
+              label={`Aâ»Â¹ (${invCls.isUpperTriangular ? "Upper Tri" : invCls.isLowerTriangular ? "Lower Tri" : invCls.isSymmetric ? "Symmetric" : "General"})`}
               matrix={Ainv}
             />
           ) : (
-            <MetricCard label="Inverse A⁻¹" accent="#DC2626">
+            <MetricCard label="Inverse Aâ»Â¹" accent="#DC2626">
               Singular (det(A) = 0)
             </MetricCard>
           )}
         </div>
 
-        <div className="rounded-xl border border-[#E7E7E9] bg-[#FAFAF8] p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
-          <div className="mb-2 font-sans text-xs font-semibold text-[#1C1C1E] dark:text-white">
+        <div className="rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+          <div className="mb-2 font-sans text-xs font-semibold text-[#1A1A1A] dark:text-white">
             Theorem 1.7.4: <M>{String.raw`AA^T`}</M> and <M>{String.raw`A^TA`}</M> are Always Symmetric
           </div>
           <div className="flex flex-wrap items-start gap-4">
-            <MatrixDisplay label={`AAᵀ — ${AAtSym ? "Symmetric ✓" : ""}`} matrix={AAt} />
-            <MatrixDisplay label={`AᵀA — ${AtASym ? "Symmetric ✓" : ""}`} matrix={AtA} />
+            <MatrixDisplay label={`AAáµ€ â€” ${AAtSym ? "Symmetric âœ“" : ""}`} matrix={AAt} />
+            <MatrixDisplay label={`Aáµ€A â€” ${AtASym ? "Symmetric âœ“" : ""}`} matrix={AtA} />
           </div>
         </div>
 

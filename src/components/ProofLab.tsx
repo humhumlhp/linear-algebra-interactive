@@ -135,7 +135,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                 className={`rounded-lg border px-3 py-1.5 text-left font-sans text-xs font-semibold transition ${
                   p.id === activeAnnotated.id
                     ? "border-[#2563EB] bg-[#2563EB]/10 text-[#1D4ED8] dark:text-[#93C5FD]"
-                    : "border-[#E7E7E9] bg-white text-[#1C1C1E]/80 hover:border-[#1C1C1E]/40 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]"
+                    : "border-[#E5E5E7] bg-white text-[#1A1A1A]/80 hover:border-[#1A1A1A]/40 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]"
                 }`}
               >
                 <span className="font-mono">{p.theoremRef}</span>
@@ -175,20 +175,20 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
             </div>
 
             {/* Hypothesis & Conclusion Box */}
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] p-3 dark:border-[#2A2A2E] dark:bg-[#111113]">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#74747B]">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-4 dark:border-[#2A2A2E] dark:bg-[#111113]">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555] dark:text-[#A1A1AA]">
                   Given (Hypothesis)
                 </div>
-                <p className="mt-1 font-sans text-xs leading-relaxed text-[#1C1C1E] dark:text-[#E4E4E7]">
+                <p className="mt-2 text-left font-sans text-sm leading-[1.6] text-[#1A1A1A] dark:text-[#E4E4E7]">
                   <Inline>{activeAnnotated.hypothesis}</Inline>
                 </p>
               </div>
-              <div className="rounded-lg border border-[#2563EB]/30 bg-[#2563EB]/[0.05] p-3 dark:bg-[#2563EB]/10">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
+              <div className="rounded-xl border border-[#2563EB]/30 bg-[#2563EB]/[0.05] p-4 dark:bg-[#2563EB]/10">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#93C5FD]">
                   To Prove (Conclusion)
                 </div>
-                <p className="mt-1 font-sans text-xs leading-relaxed text-[#1C1C1E] dark:text-[#F4F4F5]">
+                <p className="mt-2 text-left font-sans text-sm leading-[1.6] text-[#1A1A1A] dark:text-[#F4F4F5]">
                   <Inline>{activeAnnotated.conclusion}</Inline>
                 </p>
               </div>
@@ -196,7 +196,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
 
             {/* Expanded Rule Popover Panel */}
             {expandedRule && (
-              <div className="mt-4 rounded-lg border border-[#2563EB]/40 bg-[#2563EB]/10 p-3.5 dark:bg-[#2563EB]/15">
+              <div className="mt-6 rounded-xl border border-[#2563EB]/40 bg-[#2563EB]/10 p-4 dark:bg-[#2563EB]/15">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold text-[#1D4ED8] dark:text-[#93C5FD]">
                     {expandedRule.tag} — {expandedRule.title}
@@ -204,29 +204,29 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                   <button
                     type="button"
                     onClick={() => setExpandedRule(null)}
-                    className="font-sans text-[11px] font-semibold text-[#1D4ED8] hover:underline dark:text-[#93C5FD]"
+                    className="font-sans text-xs font-semibold text-[#1D4ED8] hover:underline dark:text-[#93C5FD]"
                   >
                     Dismiss
                   </button>
                 </div>
-                <p className="mt-1 font-sans text-xs leading-relaxed text-[#1C1C1E] dark:text-[#F4F4F5]">
+                <p className="mt-2 max-w-[68ch] text-left font-sans text-sm leading-[1.6] text-[#1A1A1A] dark:text-[#F4F4F5]">
                   <Inline>{expandedRule.detail}</Inline>
                 </p>
               </div>
             )}
 
             {/* Progressive Proof Steps */}
-            <div className="mt-5 space-y-3">
+            <div className="mt-6 space-y-4">
               {activeAnnotated.steps.slice(0, revealedCount).map((step, idx) => (
                 <div
                   key={step.id}
-                  className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] p-4 dark:border-[#2A2A2E] dark:bg-[#111113]"
+                  className="rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-6 dark:border-[#2A2A2E] dark:bg-[#111113]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold text-[#74747B]">
+                    <span className="font-mono text-xs font-bold text-[#555555] dark:text-[#A1A1AA]">
                       Step {idx + 1} of {activeAnnotated.steps.length}
                     </span>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {step.tags.map((rule) => {
                         const isSelected = expandedRule?.tag === rule.tag && expandedRule?.title === rule.title;
                         return (
@@ -246,7 +246,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                       })}
                     </div>
                   </div>
-                  <p className="mt-2 font-sans text-sm leading-relaxed text-[#1C1C1E] dark:text-[#F4F4F5]">
+                  <p className="mt-3 max-w-[68ch] text-left font-sans text-base leading-[1.6] text-[#1A1A1A] dark:text-[#F4F4F5]">
                     <Inline>{step.statement}</Inline>
                   </p>
                   {step.tex && (
@@ -290,7 +290,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                 className={`rounded-lg border px-3 py-1.5 text-left font-sans text-xs font-semibold transition ${
                   ex.id === activeParsons.id
                     ? "border-[#2563EB] bg-[#2563EB]/10 text-[#1D4ED8] dark:text-[#93C5FD]"
-                    : "border-[#E7E7E9] bg-white text-[#1C1C1E]/80 hover:border-[#1C1C1E]/40 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]"
+                    : "border-[#E5E5E7] bg-white text-[#1A1A1A]/80 hover:border-[#1A1A1A]/40 dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]"
                 }`}
               >
                 Proof {i + 1}: <Inline>{ex.title}</Inline>
@@ -298,17 +298,17 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
             ))}
           </div>
 
-          <div className="glass-panel p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#74747B]">
+          <div className="glass-panel p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-[62ch]">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#555555] dark:text-[#A1A1AA]">
                   {activeParsons.ref}
                 </span>
-                <h3 className="font-display mt-1 text-base font-bold text-[#1C1C1E] dark:text-white">
+                <h3 className="font-display mt-2 text-xl font-bold text-[#1A1A1A] dark:text-white">
                   <Inline>{activeParsons.title}</Inline>
                 </h3>
-                <p className="mt-1 font-sans text-xs text-[#74747B] dark:text-[#A1A1AA]">
-                  <Inline>{activeParsons.goal}</Inline> Watch out for distractor steps that use invalid logic or unneeded assumptions!
+                <p className="mt-2 text-left font-sans text-sm leading-[1.6] text-[#555555] dark:text-[#A1A1AA]">
+                  <Inline>{activeParsons.goal}</Inline> Watch out for distractor steps that use invalid logic or unneeded assumptions.
                 </p>
               </div>
 
@@ -319,7 +319,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                     setAssembledIds([]);
                     setChecked(false);
                   }}
-                  className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] px-3 py-1.5 font-sans text-xs font-semibold text-[#74747B] hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                  className="rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-4 py-2 font-sans text-xs font-semibold text-[#555555] transition-all duration-200 hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#A1A1AA]"
                 >
                   Clear
                 </button>
@@ -329,25 +329,25 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                     setAssembledIds([...activeParsons.solutionOrder]);
                     setChecked(true);
                   }}
-                  className="rounded-lg border border-[#E7E7E9] bg-white px-3 py-1.5 font-sans text-xs font-semibold text-[#1C1C1E] hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-white dark:hover:bg-[#232326]"
+                  className="rounded-lg border border-[#E5E5E7] bg-white px-4 py-2 font-sans text-xs font-semibold text-[#1A1A1A] transition-all duration-200 hover:bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-white dark:hover:bg-[#232326]"
                 >
                   Show Model Proof
                 </button>
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Left: Scrambled Step Bank */}
-              <div className="rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] p-4 dark:border-[#2A2A2E] dark:bg-[#111113]">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#74747B]">
+              <div className="rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-6 dark:border-[#2A2A2E] dark:bg-[#111113]">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#555555] dark:text-[#A1A1AA]">
                     Available Steps (Click to Add)
                   </span>
-                  <span className="font-mono text-[10px] text-[#74747B]">
+                  <span className="font-mono text-xs text-[#555555] dark:text-[#A1A1AA]">
                     Need {activeParsons.solutionOrder.length} valid steps
                   </span>
                 </div>
-                <div className="space-y-2.5">
+                <div className="space-y-4">
                   {activeParsons.steps
                     .filter((s) => !assembledIds.includes(s.id))
                     .map((step) => (
@@ -355,20 +355,20 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                         key={step.id}
                         type="button"
                         onClick={() => addParsonsStep(step.id)}
-                        className="w-full rounded-lg border border-[#E7E7E9] bg-white p-3 text-left transition hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#18181B]"
+                        className="card-interactive w-full rounded-xl border border-[#E5E5E7] bg-white p-4 text-left dark:border-[#2A2A2E] dark:bg-[#18181B]"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="rounded bg-[#FAFAF8] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2563EB] dark:bg-white/10 dark:text-[#93C5FD]">
+                          <span className="rounded-md bg-[#FAFAF8] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:bg-white/10 dark:text-[#93C5FD]">
                             <Inline>{step.justification}</Inline>
                           </span>
-                          <span className="font-mono text-[10px] font-bold text-[#74747B]">+ Add</span>
+                          <span className="font-mono text-xs font-bold text-[#555555] dark:text-[#A1A1AA]">+ Add</span>
                         </div>
-                        <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#1C1C1E] dark:text-[#F4F4F5]">
+                        <p className="mt-2 text-left font-sans text-sm leading-[1.6] text-[#1A1A1A] dark:text-[#F4F4F5]">
                           <Inline>{step.text}</Inline>
                         </p>
                         {step.tex && (
-                          <div className="mt-1.5 overflow-x-auto">
-                            <Tex className="text-xs">{step.tex}</Tex>
+                          <div className="mt-2 overflow-x-auto">
+                            <Tex className="text-sm">{step.tex}</Tex>
                           </div>
                         )}
                       </button>
@@ -377,24 +377,24 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
               </div>
 
               {/* Right: Assembled Proof Workspace */}
-              <div className="rounded-lg border border-[#E7E7E9] bg-white p-4 dark:border-[#2A2A2E] dark:bg-[#18181B]">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1C1C1E] dark:text-white">
+              <div className="rounded-xl border border-[#E5E5E7] bg-white p-6 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-white">
                     Your Assembled Proof ({assembledIds.length}/{activeParsons.solutionOrder.length})
                   </span>
                   <button
                     type="button"
                     disabled={assembledIds.length === 0}
                     onClick={() => setChecked(true)}
-                    className="rounded-lg bg-[#2563EB] px-3 py-1 font-sans text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-40"
+                    className="rounded-lg bg-[#2563EB] px-4 py-2 font-sans text-xs font-semibold text-white transition-all duration-200 hover:bg-[#1D4ED8] disabled:opacity-40"
                   >
                     Check Proof
                   </button>
                 </div>
 
                 {assembledIds.length === 0 ? (
-                  <div className="flex min-h-[180px] items-center justify-center rounded-lg border border-dashed border-[#E7E7E9] p-6 text-center font-sans text-xs text-[#74747B] dark:border-[#2A2A2E]">
-                    Click steps from the left bank in logical order to build the proof. Skip the distractor step!
+                  <div className="flex min-h-[192px] items-center justify-center rounded-xl border border-dashed border-[#E5E5E7] p-6 text-left font-sans text-sm leading-[1.6] text-[#555555] dark:border-[#2A2A2E] dark:text-[#A1A1AA]">
+                    Click steps from the left bank in logical order to build the proof. Skip the distractor step.
                   </div>
                 ) : (
                   <div className="space-y-2.5">
@@ -404,7 +404,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                       const isWrongOrder = checked && !step.isDistractor && !isRightSlot;
                       const isDistractorPicked = checked && Boolean(step.isDistractor);
 
-                      let boxCls = "border-[#E7E7E9] bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#111113]";
+                      let boxCls = "border-[#E5E5E7] bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#111113]";
                       if (isRightSlot) boxCls = "border-emerald-500/60 bg-emerald-500/10";
                       else if (isWrongOrder) boxCls = "border-amber-500/60 bg-amber-500/10";
                       else if (isDistractorPicked) boxCls = "border-rose-500/60 bg-rose-500/10";
@@ -412,7 +412,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                       return (
                         <div key={id} className={`rounded-lg border p-3 ${boxCls}`}>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] font-bold text-[#1C1C1E] dark:text-white">
+                            <span className="font-mono text-[11px] font-bold text-[#1A1A1A] dark:text-white">
                               Step {idx + 1} · <Inline>{step.justification}</Inline>
                             </span>
                             <div className="flex items-center gap-1">
@@ -421,7 +421,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                                 onClick={() => moveParsonsStep(idx, -1)}
                                 disabled={idx === 0}
                                 aria-label="Move step up"
-                                className="rounded border border-[#E7E7E9] bg-white px-1.5 py-0.5 font-mono text-[10px] disabled:opacity-30 dark:border-[#2A2A2E] dark:bg-[#18181B]"
+                                className="rounded border border-[#E5E5E7] bg-white px-1.5 py-0.5 font-mono text-[10px] disabled:opacity-30 dark:border-[#2A2A2E] dark:bg-[#18181B]"
                               >
                                 ↑
                               </button>
@@ -430,7 +430,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                                 onClick={() => moveParsonsStep(idx, 1)}
                                 disabled={idx === assembledIds.length - 1}
                                 aria-label="Move step down"
-                                className="rounded border border-[#E7E7E9] bg-white px-1.5 py-0.5 font-mono text-[10px] disabled:opacity-30 dark:border-[#2A2A2E] dark:bg-[#18181B]"
+                                className="rounded border border-[#E5E5E7] bg-white px-1.5 py-0.5 font-mono text-[10px] disabled:opacity-30 dark:border-[#2A2A2E] dark:bg-[#18181B]"
                               >
                                 ↓
                               </button>
@@ -444,7 +444,7 @@ export function ProofLab({ chapter }: { chapter: ChapterId }) {
                               </button>
                             </div>
                           </div>
-                          <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#1C1C1E] dark:text-[#F4F4F5]">
+                          <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#1A1A1A] dark:text-[#F4F4F5]">
                             <Inline>{step.text}</Inline>
                           </p>
                           {step.tex && (

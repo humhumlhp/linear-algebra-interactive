@@ -61,14 +61,14 @@ export function useSection32() {
         ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
         : angleClass === "orthogonal"
           ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
-          : "bg-slate-200 text-[#1C1C1E]/85 dark:bg-slate-800 dark:text-slate-300";
+          : "bg-slate-200 text-[#1A1A1A]/85 dark:bg-slate-800 dark:text-slate-300";
 
   const leftPane = (
     <div>
       <section id="t32-norm">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Norm of a Vector</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Norm of a Vector</h3>
         <Md>{`
-By the Theorem of Pythagoras, the length — or **norm** — of $\\mathbf{v} = (v_1, v_2, \\dots, v_n)$ in $\\mathbb{R}^n$ is:
+By the Theorem of Pythagoras, the length â€” or **norm** â€” of $\\mathbf{v} = (v_1, v_2, \\dots, v_n)$ in $\\mathbb{R}^n$ is:
 $$\\|\\mathbf{v}\\| = \\sqrt{v_1^2 + v_2^2 + \\cdots + v_n^2}$$
         `}</Md>
         <Callout kind="theorem" tag="Theorem 3.2.1" title="Properties of the Norm">
@@ -81,7 +81,7 @@ For any vector $\\mathbf{v} \\in \\mathbb{R}^n$ and scalar $k$:
         <Callout
           kind="example"
           tag="Example 1"
-          title="Calculating Norms in R³ and R⁴"
+          title="Calculating Norms in RÂ³ and Râ´"
           action={{
             label: "Load in Visualizer",
             onClick: () => {
@@ -98,7 +98,7 @@ For any vector $\\mathbf{v} \\in \\mathbb{R}^n$ and scalar $k$:
       </section>
 
       <section id="t32-unit" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Unit Vectors &amp; Normalization</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Unit Vectors &amp; Normalization</h3>
         <Md>{`
 A vector of norm $1$ is a **unit vector**. Dividing any nonzero vector $\\mathbf{v}$ by its norm produces a unit vector in the same direction:
 $$\\mathbf{u} = \\frac{1}{\\|\\mathbf{v}\\|}\\mathbf{v}$$
@@ -107,7 +107,7 @@ The **standard unit vectors** are $\\mathbf{i}=(1,0,0),\\ \\mathbf{j}=(0,1,0),\\
       </section>
 
       <section id="t32-distance" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Distance in <M>{String.raw`\mathbb{R}^n`}</M></h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Distance in <M>{String.raw`\mathbb{R}^n`}</M></h3>
         <Md>{`
 The **Euclidean distance** between $\\mathbf{u}$ and $\\mathbf{v}$ in $\\mathbb{R}^n$ is the length of their difference:
 $$d(\\mathbf{u}, \\mathbf{v}) = \\|\\mathbf{u} - \\mathbf{v}\\| = \\sqrt{(u_1-v_1)^2 + (u_2-v_2)^2 + \\cdots + (u_n-v_n)^2}$$
@@ -115,7 +115,7 @@ $$d(\\mathbf{u}, \\mathbf{v}) = \\|\\mathbf{u} - \\mathbf{v}\\| = \\sqrt{(u_1-v_
         <Callout
           kind="example"
           tag="Example 4"
-          title="Distance in R⁴"
+          title="Distance in Râ´"
           action={{
             label: "Load Example 4",
             onClick: () => {
@@ -130,7 +130,7 @@ $$d(\\mathbf{u}, \\mathbf{v}) = \\|\\mathbf{u} - \\mathbf{v}\\| = \\sqrt{(u_1-v_
       </section>
 
       <section id="t32-dot" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Dot Product &amp; Angle</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Dot Product &amp; Angle</h3>
         <Callout kind="definition" title="Euclidean Dot Product">
           <Md>{`
 For $\\mathbf{u}, \\mathbf{v} \\in \\mathbb{R}^n$, the **dot product** (Euclidean inner product) is:
@@ -160,7 +160,7 @@ where $\\theta \\in [0, \\pi]$ is the angle between nonzero $\\mathbf{u}$ and $\
       </section>
 
       <section id="t32-properties" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Algebraic Properties</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Algebraic Properties</h3>
         <Callout kind="theorem" tag="Theorem 3.2.2" title="Properties of the Dot Product">
           <Md>{`
 1. **Symmetry:** $\\mathbf{u}\\cdot\\mathbf{v} = \\mathbf{v}\\cdot\\mathbf{u}$
@@ -172,10 +172,10 @@ where $\\theta \\in [0, \\pi]$ is the angle between nonzero $\\mathbf{u}$ and $\
       </section>
 
       <section id="t32-cs" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Cauchy–Schwarz &amp; Triangle Inequality</h3>
-        <Callout kind="theorem" tag="Theorems 3.2.4 – 3.2.6" title="Fundamental Inequalities">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Cauchyâ€“Schwarz &amp; Triangle Inequality</h3>
+        <Callout kind="theorem" tag="Theorems 3.2.4 â€“ 3.2.6" title="Fundamental Inequalities">
           <Md>{`
-- **Cauchy–Schwarz:** $|\\mathbf{u}\\cdot\\mathbf{v}| \\le \\|\\mathbf{u}\\|\\,\\|\\mathbf{v}\\|$
+- **Cauchyâ€“Schwarz:** $|\\mathbf{u}\\cdot\\mathbf{v}| \\le \\|\\mathbf{u}\\|\\,\\|\\mathbf{v}\\|$
 - **Triangle Inequality:** $\\|\\mathbf{u}+\\mathbf{v}\\| \\le \\|\\mathbf{u}\\| + \\|\\mathbf{v}\\|$
 - **Parallelogram Equation:** $\\|\\mathbf{u}+\\mathbf{v}\\|^2 + \\|\\mathbf{u}-\\mathbf{v}\\|^2 = 2(\\|\\mathbf{u}\\|^2 + \\|\\mathbf{v}\\|^2)$
           `}</Md>
@@ -183,7 +183,7 @@ where $\\theta \\in [0, \\pi]$ is the angle between nonzero $\\mathbf{u}$ and $\
       </section>
 
       <section id="t32-cube" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Challenge: Cube Diagonals (Ex. 24)</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Challenge: Cube Diagonals (Ex. 24)</h3>
         <Callout
           kind="example"
           tag="Exercise 24"
@@ -211,7 +211,7 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
         onChange={setLab}
         options={[
           { id: "norm-angle", label: "Norm, Distance & Angle", badge: "2D" },
-          { id: "rn", label: "Textbook Examples", badge: "R³/R⁴" },
+          { id: "rn", label: "Textbook Examples", badge: "RÂ³/Râ´" },
           { id: "cube", label: "Cube Diagonals (Ex. 24)", badge: "3D" },
         ]}
       />
@@ -224,8 +224,8 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
               <Toggle label="Distance d(u, v)" checked={showDist} onChange={setShowDist} />
               <Toggle label="Snap (0.5)" checked={snap} onChange={setSnap} />
             </div>
-            <span className={`rounded-full px-2.5 py-0.5 font-sans text-xs font-bold capitalize ${badgeStyle}`}>
-              {angleClass} {angleClass !== "undefined" && `(${fmt(radToDeg(theta2), 1)}°)`}
+            <span className={`rounded-md px-2.5 py-0.5 font-sans text-xs font-bold capitalize ${badgeStyle}`}>
+              {angleClass} {angleClass !== "undefined" && `(${fmt(radToDeg(theta2), 1)}Â°)`}
             </span>
           </div>
 
@@ -256,7 +256,7 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
               if (angleClass === "orthogonal") {
                 api.drawRightAngle([0, 0], u2, v2, api.palette.accent, 0.4);
               } else if (angleClass !== "undefined") {
-                api.drawAngleArc([0, 0], u2, v2, api.palette.r, { radius: 0.95, label: `${fmt(radToDeg(theta2), 1)}°` });
+                api.drawAngleArc([0, 0], u2, v2, api.palette.r, { radius: 0.95, label: `${fmt(radToDeg(theta2), 1)}Â°` });
               }
               api.drawArrow([0, 0], u2, api.palette.u, { width: 2.8, label: "u" });
               api.drawArrow([0, 0], v2, api.palette.v, { width: 2.8, label: "v" });
@@ -272,8 +272,8 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
             <PresetBar
               presets={[
                 { id: "acute", label: "Acute" },
-                { id: "ortho", label: "Orthogonal (u·v = 0)" },
-                { id: "obtuse", label: "Obtuse (u·v < 0)" },
+                { id: "ortho", label: "Orthogonal (uÂ·v = 0)" },
+                { id: "obtuse", label: "Obtuse (uÂ·v < 0)" },
               ]}
               onSelect={(id) => {
                 if (id === "acute") {
@@ -293,14 +293,14 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
               <MetricCard label="||v|| (Pythagoras)" accent={palette.v}>
                 {fmt(norm(v2), 3)}
               </MetricCard>
-              <MetricCard label="d(u, v) = ||u − v||" accent={palette.w}>
+              <MetricCard label="d(u, v) = ||u âˆ’ v||" accent={palette.w}>
                 {fmt(dist2, 3)}
               </MetricCard>
-              <MetricCard label="u · v" accent={palette.r}>
+              <MetricCard label="u Â· v" accent={palette.r}>
                 {fmt(dot2, 2)}
               </MetricCard>
-              <MetricCard label="Angle θ" accent={palette.accent}>
-                {Number.isNaN(theta2) ? "—" : `${fmt(radToDeg(theta2), 1)}°`}
+              <MetricCard label="Angle Î¸" accent={palette.accent}>
+                {Number.isNaN(theta2) ? "â€”" : `${fmt(radToDeg(theta2), 1)}Â°`}
               </MetricCard>
             </div>
             <div className="rounded-lg bg-stone-50 px-3 py-1.5 text-xs dark:bg-slate-950/60">
@@ -328,7 +328,7 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
                     u={activePreset.u as Vec3}
                     v={activePreset.v as Vec3}
                     color={palette.r}
-                    label={`${fmt(radToDeg(angleBetween(activePreset.u, activePreset.v)), 1)}°`}
+                    label={`${fmt(radToDeg(angleBetween(activePreset.u, activePreset.v)), 1)}Â°`}
                   />
                 </>
               )}
@@ -362,12 +362,12 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
                             {vi}
                           </span>
                           <span className="text-[11px] text-slate-500">
-                            (Δ = {diff}, Δ² = {diff * diff})
+                            (Î” = {diff}, Î”Â² = {diff * diff})
                           </span>
                         </div>
                       ) : (
                         <div className="col-span-5 text-[11px] text-slate-500">
-                          v_{i + 1}² = {ui * ui}
+                          v_{i + 1}Â² = {ui * ui}
                         </div>
                       )}
                     </div>
@@ -401,8 +401,8 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
                 </MetricCard>
               )}
               {activePreset.focus === "dot" && (
-                <MetricCard label="u · v" accent={palette.r}>
-                  {fmt(dot(activePreset.u, activePreset.v), 2)} (θ = {fmt(radToDeg(angleBetween(activePreset.u, activePreset.v)), 1)}°)
+                <MetricCard label="u Â· v" accent={palette.r}>
+                  {fmt(dot(activePreset.u, activePreset.v), 2)} (Î¸ = {fmt(radToDeg(angleBetween(activePreset.u, activePreset.v)), 1)}Â°)
                 </MetricCard>
               )}
             </div>
@@ -413,10 +413,10 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
       {lab === "cube" && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-sans text-xs font-semibold text-[#1C1C1E]/75 dark:text-slate-300">
+            <span className="font-sans text-xs font-semibold text-[#1A1A1A]/75 dark:text-slate-300">
               Cube of side k: main diagonal d = (k, k, k), edge u = (k, 0, 0), face diagonal v
             </span>
-            <Toggle label="Skew face diagonal (v ⟂ d)" checked={cubeAltDiag} onChange={setCubeAltDiag} />
+            <Toggle label="Skew face diagonal (v âŸ‚ d)" checked={cubeAltDiag} onChange={setCubeAltDiag} />
           </div>
 
           <Scene3D extent={4} cameraPosition={[7.5, 5.5, 5.5]}>
@@ -429,19 +429,19 @@ $$\\cos\\theta_{\\mathbf{d},\\mathbf{u}} = \\frac{1}{\\sqrt{3}} \\implies \\thet
               color={palette.w}
               label="v (face diag)"
             />
-            <AngleArc3D u={cubeD} v={cubeEdge} radius={1.2} color={palette.u} label={`${fmt(angleDEdge, 1)}°`} />
+            <AngleArc3D u={cubeD} v={cubeEdge} radius={1.2} color={palette.u} label={`${fmt(angleDEdge, 1)}Â°`} />
             {!cubeAltDiag && (
-              <AngleArc3D u={cubeD} v={cubeFaceV} radius={1.65} color={palette.w} label={`${fmt(angleDFace, 1)}°`} />
+              <AngleArc3D u={cubeD} v={cubeFaceV} radius={1.65} color={palette.w} label={`${fmt(angleDFace, 1)}Â°`} />
             )}
             <Segment3D a={cubeEdge} b={cubeD} color={palette.muted} dashed lineWidth={1.2} />
           </Scene3D>
 
           <div className="grid grid-cols-1 gap-2 glass-tile rounded-2xl p-4 sm:p-5 sm:grid-cols-2">
-            <MetricCard label="∠(d, edge u)" accent={palette.u}>
-              arccos(1/√3) ≈ {fmt(angleDEdge, 2)}°
+            <MetricCard label="âˆ (d, edge u)" accent={palette.u}>
+              arccos(1/âˆš3) â‰ˆ {fmt(angleDEdge, 2)}Â°
             </MetricCard>
-            <MetricCard label="∠(d, face diagonal v)" accent={palette.w}>
-              {cubeAltDiag ? "arccos(0) = 90° (orthogonal!)" : `arccos(√(2/3)) ≈ ${fmt(angleDFace, 2)}°`}
+            <MetricCard label="âˆ (d, face diagonal v)" accent={palette.w}>
+              {cubeAltDiag ? "arccos(0) = 90Â° (orthogonal!)" : `arccos(âˆš(2/3)) â‰ˆ ${fmt(angleDFace, 2)}Â°`}
             </MetricCard>
           </div>
         </>

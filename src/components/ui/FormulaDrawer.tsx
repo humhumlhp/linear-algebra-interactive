@@ -76,13 +76,13 @@ export function FormulaDrawer({
    aria-modal="true"
    aria-label="Formula and Theorem Drawer"
   >
-   <div className="flex h-full w-full max-w-xl flex-col border-l border-[#E7E7E9] bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#111113]">
-    <div className="flex items-center justify-between border-b border-[#E7E7E9] bg-white px-5 py-4 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+   <div className="flex h-full w-full max-w-xl flex-col border-l border-[#E5E5E7] bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#111113]">
+    <div className="flex items-center justify-between border-b border-[#E5E5E7] bg-white px-6 py-4 dark:border-[#2A2A2E] dark:bg-[#18181B]">
      <div>
-      <h2 className="font-display text-base font-bold tracking-tight text-[#1C1C1E] dark:text-white">
+      <h2 className="font-display text-lg font-bold tracking-tight text-[#1A1A1A] dark:text-white">
        Chapter {chapterTab} Formula &amp; Theorem Drawer
       </h2>
-      <p className="font-sans text-xs text-[#74747B] dark:text-[#A1A1AA]">
+      <p className="mt-1 font-sans text-xs text-[#555555] dark:text-[#A1A1AA]">
        Anton, Rorres &amp; Kaul — Elementary Linear Algebra, 12th ed.
       </p>
      </div>
@@ -90,7 +90,7 @@ export function FormulaDrawer({
       type="button"
       onClick={onClose}
       aria-label="Close formula drawer"
-      className="rounded-lg border border-[#E7E7E9] bg-white p-1.5 text-[#74747B] transition hover:bg-[#FAFAF8] hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
+      className="rounded-lg border border-[#E5E5E7] bg-white p-2 text-[#555555] transition-all duration-200 hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
      >
       <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
        <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -98,8 +98,8 @@ export function FormulaDrawer({
      </button>
     </div>
 
-    <div className="space-y-3 border-b border-[#E7E7E9] bg-white px-5 py-3.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
-     <div className="flex flex-wrap items-center gap-1.5">
+    <div className="space-y-4 border-b border-[#E5E5E7] bg-white px-6 py-4 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+     <div className="flex flex-wrap items-center gap-2">
       {CHAPTERS_META.map((ch) => (
        <button
         key={ch.id}
@@ -108,10 +108,10 @@ export function FormulaDrawer({
          setChapterTab(ch.id);
          setFilter("all");
         }}
-        className={`rounded-lg px-2.5 py-1 font-sans text-xs font-semibold transition ${
+        className={`rounded-lg px-3 py-1.5 font-sans text-xs font-semibold transition-all duration-200 ${
          chapterTab === ch.id
-          ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-          : "border border-[#E7E7E9] bg-[#FAFAF8] text-[#1C1C1E] hover:border-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#F4F4F5]"
+          ? "bg-[#2563EB] text-white"
+          : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#1A1A1A] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#F4F4F5]"
         }`}
        >
         {ch.label} · {ch.navTitle}
@@ -124,7 +124,7 @@ export function FormulaDrawer({
       value={query}
       onChange={(e) => setQuery(e.target.value)}
       placeholder="Filter formulas or theorems (e.g. Rank, Wronskian, 4.9.7)…"
-      className="w-full rounded-xl border border-[#74747B]/40 bg-[#FAFAF8] px-3.5 py-2 font-sans text-sm text-[#1C1C1E] placeholder:text-[#74747B] focus:border-[#2563EB] focus:bg-white focus:outline-none dark:bg-[#111113] dark:text-white dark:focus:bg-[#232326]"
+      className="w-full rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] px-4 py-2 font-sans text-sm text-[#1A1A1A] placeholder:text-[#555555] focus:border-[#2563EB] focus:bg-white focus:outline-none dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-white dark:placeholder:text-[#A1A1AA] dark:focus:bg-[#232326]"
      />
 
      <div className="flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export function FormulaDrawer({
 
     <div className="thin-scroll flex-1 space-y-5 overflow-y-auto px-5 py-4">
      {groups.length === 0 ? (
-      <p className="py-8 text-center font-sans text-sm text-[#74747B]">No matching formulas.</p>
+      <p className="py-8 text-center font-sans text-sm text-[#555555] dark:text-[#A1A1AA]">No matching formulas.</p>
      ) : (
       groups.map((g) => (
        <div key={g.section}>

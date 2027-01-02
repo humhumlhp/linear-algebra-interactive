@@ -115,19 +115,19 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
           const allRight = isComplete && verdictRight && justRight;
 
           return (
-            <article key={item.id} className="glass-panel p-6">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                <div className="min-w-0 flex-1">
+            <article key={item.id} className="glass-panel p-6 sm:p-8">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                <div className="min-w-0 max-w-[68ch] flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1C1C1E] font-mono text-[10px] font-bold text-white dark:bg-white dark:text-[#111113]">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#1A1A1A] font-mono text-xs font-bold text-white dark:bg-white dark:text-[#111113]">
                       {idx + 1}
                     </span>
-                    <span className="rounded bg-[#FAFAF8] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#74747B] dark:bg-white/10 dark:text-[#D4D4D8]">
+                    <span className="rounded-md bg-[#FAFAF8] px-2 py-0.5 font-mono text-xs font-semibold text-[#555555] dark:bg-white/10 dark:text-[#D4D4D8]">
                       Section {item.section}
                     </span>
                     {isComplete && (
                       <span
-                        className={`font-mono text-[11px] font-bold ${
+                        className={`font-mono text-xs font-bold ${
                           allRight ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                         }`}
                       >
@@ -139,17 +139,17 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 font-sans text-sm font-semibold leading-snug text-[#1C1C1E] dark:text-white">
+                  <p className="mt-3 text-left font-sans text-base font-semibold leading-[1.6] text-[#1A1A1A] dark:text-white">
                     <Inline>{item.statement}</Inline>
                   </p>
                 </div>
 
                 {/* Step 1: True / False */}
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-2">
                   {([true, false] as const).map((val) => {
                     const selected = resp.verdict === val;
                     let cls =
-                      "border-[#E7E7E9] bg-[#FAFAF8] text-[#1C1C1E] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#E4E4E7]";
+                      "border-[#E5E5E7] bg-[#FAFAF8] text-[#1A1A1A] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#E4E4E7]";
                     if (selected && !isComplete) {
                       cls = "border-[#2563EB] bg-[#2563EB] text-white";
                     } else if (isComplete && selected) {
@@ -169,7 +169,7 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
                             [item.id]: { ...prev[item.id], verdict: val },
                           }))
                         }
-                        className={`rounded-lg border px-3.5 py-1.5 font-sans text-xs font-semibold transition ${cls}`}
+                        className={`rounded-lg border px-4 py-2 font-sans text-xs font-semibold transition-all duration-200 ${cls}`}
                       >
                         {val ? "True" : "False"}
                       </button>
@@ -179,16 +179,16 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
               </div>
 
               {/* Step 2: Justification / Counterexample */}
-              <div className="mt-3.5 border-t border-[#E7E7E9] pt-3 dark:border-[#2A2A2E]">
-                <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#74747B]">
+              <div className="mt-6 border-t border-[#E5E5E7] pt-4 dark:border-[#2A2A2E]">
+                <div className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-[#555555] dark:text-[#A1A1AA]">
                   Step 2 · Choose the valid justification or counterexample
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {item.justifications.map((jText, jIdx) => {
                     const picked = resp.justificationIndex === jIdx;
                     const isRightJust = jIdx === item.correctJustificationIndex;
                     let jCls =
-                      "border-[#E7E7E9] bg-[#FAFAF8] text-[#1C1C1E]/90 hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#D4D4D8]";
+                      "border-[#E5E5E7] bg-[#FAFAF8] text-[#1A1A1A] hover:border-[#2563EB] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#D4D4D8]";
                     if (picked && !isComplete) {
                       jCls = "border-[#2563EB] bg-[#2563EB]/10 text-[#1D4ED8] dark:text-[#93C5FD]";
                     } else if (isComplete && picked && isRightJust) {
@@ -209,9 +209,9 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
                             [item.id]: { ...prev[item.id], justificationIndex: jIdx },
                           }))
                         }
-                        className={`flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left font-sans text-xs leading-relaxed transition ${jCls}`}
+                        className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left font-sans text-sm leading-[1.6] transition-all duration-200 ${jCls}`}
                       >
-                        <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-current/30 font-mono text-[10px] font-bold">
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-current/30 font-mono text-[11px] font-bold">
                           {String.fromCharCode(65 + jIdx)}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -225,7 +225,7 @@ export function TrueFalseTrainer({ chapter }: { chapter: ChapterId }) {
 
               {isComplete && (
                 <div
-                  className={`mt-3 rounded-lg border px-3.5 py-2 font-sans text-xs leading-relaxed ${
+                  className={`mt-4 rounded-xl border px-4 py-3 font-sans text-sm leading-[1.6] ${
                     allRight
                       ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200"
                       : "border-amber-500/35 bg-amber-500/10 text-amber-950 dark:text-amber-200"

@@ -107,7 +107,7 @@ export function EquivalenceTracker({
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-2xl flex-col border-l border-[#E7E7E9] bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#111113]"
+        className="flex h-full w-full max-w-2xl flex-col border-l border-[#E5E5E7] bg-[#FAFAF8] dark:border-[#2A2A2E] dark:bg-[#111113]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -140,21 +140,21 @@ export function EquivalenceTracker({
         </div>
 
         {/* Scrollable Body */}
-        <div className="thin-scroll flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div className="thin-scroll flex-1 space-y-6 overflow-y-auto p-6">
           {/* Interactive Matrix Editor + Presets */}
-          <div className="glass-panel p-4">
+          <div className="glass-panel p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[11px] font-semibold uppercase text-[#74747B]">Size:</span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs font-semibold uppercase text-[#555555] dark:text-[#A1A1AA]">Size:</span>
                 {([2, 3, 4] as const).map((sz) => (
                   <button
                     key={sz}
                     type="button"
                     onClick={() => setSize(sz)}
-                    className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold transition ${
+                    className={`rounded-lg px-3 py-1 font-mono text-xs font-semibold transition-all duration-200 ${
                       matrix.length === sz
-                        ? "bg-[#1C1C1E] text-white dark:bg-white dark:text-[#111113]"
-                        : "border border-[#E7E7E9] bg-[#FAFAF8] text-[#74747B] hover:text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#111113]"
+                        ? "bg-[#2563EB] text-white"
+                        : "border border-[#E5E5E7] bg-[#FAFAF8] text-[#555555] hover:text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#111113]"
                     }`}
                   >
                     {sz}×{sz}
@@ -164,7 +164,7 @@ export function EquivalenceTracker({
               <button
                 type="button"
                 onClick={makeSingularFromCurrent}
-                className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 font-sans text-xs font-semibold text-rose-700 transition hover:bg-rose-500/20 dark:text-rose-300"
+                className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 font-sans text-xs font-semibold text-rose-700 transition-all duration-200 hover:bg-rose-500/20 dark:text-rose-300"
               >
                 Break Invertibility (Copy Row 1 → Last)
               </button>
@@ -185,11 +185,11 @@ export function EquivalenceTracker({
 
             <div className="mt-4 grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
               <div>
-                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
+                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#555555]">
                   Test Matrix A (click any cell to edit)
                 </div>
                 <div
-                  className="inline-grid gap-1.5 rounded-lg border border-[#E7E7E9] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#111113]"
+                  className="inline-grid gap-1.5 rounded-lg border border-[#E5E5E7] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#111113]"
                   style={{ gridTemplateColumns: `repeat(${matrix.length}, minmax(0, 1fr))` }}
                 >
                   {matrix.map((row, r) =>
@@ -201,7 +201,7 @@ export function EquivalenceTracker({
                         aria-label={`A[${r + 1},${c + 1}]`}
                         value={val}
                         onChange={(e) => updateCell(r, c, e.target.value)}
-                        className="num w-14 rounded border border-[#E7E7E9] bg-white px-2 py-1 text-center font-mono text-xs font-semibold text-[#1C1C1E] focus:border-[#2563EB] focus:outline-none dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-white"
+                        className="num w-14 rounded border border-[#E5E5E7] bg-white px-2 py-1 text-center font-mono text-xs font-semibold text-[#1A1A1A] focus:border-[#2563EB] focus:outline-none dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-white"
                       />
                     )),
                   )}
@@ -209,23 +209,23 @@ export function EquivalenceTracker({
               </div>
 
               <div className="space-y-1.5">
-                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#74747B]">
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#555555]">
                   Live Invariants &amp; RREF(A)
                 </div>
                 <div className="grid grid-cols-3 gap-2 font-mono text-xs">
-                  <div className="rounded border border-[#E7E7E9] bg-[#FAFAF8] px-2 py-1.5 dark:border-[#2A2A2E] dark:bg-[#111113]">
-                    <div className="text-[10px] text-[#74747B]">det(A)</div>
-                    <div className="font-bold text-[#1C1C1E] dark:text-white">{fmt(evalResult.detA, 2)}</div>
+                  <div className="rounded border border-[#E5E5E7] bg-[#FAFAF8] px-2 py-1.5 dark:border-[#2A2A2E] dark:bg-[#111113]">
+                    <div className="text-[10px] text-[#555555]">det(A)</div>
+                    <div className="font-bold text-[#1A1A1A] dark:text-white">{fmt(evalResult.detA, 2)}</div>
                   </div>
-                  <div className="rounded border border-[#E7E7E9] bg-[#FAFAF8] px-2 py-1.5 dark:border-[#2A2A2E] dark:bg-[#111113]">
-                    <div className="text-[10px] text-[#74747B]">rank(A)</div>
-                    <div className="font-bold text-[#1C1C1E] dark:text-white">
+                  <div className="rounded border border-[#E5E5E7] bg-[#FAFAF8] px-2 py-1.5 dark:border-[#2A2A2E] dark:bg-[#111113]">
+                    <div className="text-[10px] text-[#555555]">rank(A)</div>
+                    <div className="font-bold text-[#1A1A1A] dark:text-white">
                       {evalResult.rankA}/{evalResult.n}
                     </div>
                   </div>
-                  <div className="rounded border border-[#E7E7E9] bg-[#FAFAF8] px-2 py-1.5 dark:border-[#2A2A2E] dark:bg-[#111113]">
-                    <div className="text-[10px] text-[#74747B]">det(AᵀA)</div>
-                    <div className="font-bold text-[#1C1C1E] dark:text-white">{fmt(evalResult.detAtA, 2)}</div>
+                  <div className="rounded border border-[#E5E5E7] bg-[#FAFAF8] px-2 py-1.5 dark:border-[#2A2A2E] dark:bg-[#111113]">
+                    <div className="text-[10px] text-[#555555]">det(AᵀA)</div>
+                    <div className="font-bold text-[#1A1A1A] dark:text-white">{fmt(evalResult.detAtA, 2)}</div>
                   </div>
                 </div>
                 <Tex display className="my-1! py-2! text-xs">
@@ -262,16 +262,16 @@ export function EquivalenceTracker({
                     >
                       {item.holds ? "✓" : "✗"}
                     </span>
-                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1C1C1E] dark:bg-white/10 dark:text-white">
+                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1A1A1A] dark:bg-white/10 dark:text-white">
                       Chapter {item.chapter} · {item.theorem} {item.letter}
                     </span>
                   </div>
-                  <p className="mt-1 font-sans text-xs leading-relaxed text-[#1C1C1E] dark:text-[#F4F4F5]">
+                  <p className="mt-1 font-sans text-xs leading-relaxed text-[#1A1A1A] dark:text-[#F4F4F5]">
                     <Inline>{item.statement}</Inline>
                   </p>
                 </div>
 
-                <div className="shrink-0 rounded border border-[#E7E7E9] bg-white px-2 py-1 font-mono text-[10px] text-[#74747B] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]">
+                <div className="shrink-0 rounded border border-[#E5E5E7] bg-white px-2 py-1 font-mono text-[10px] text-[#555555] dark:border-[#2A2A2E] dark:bg-[#18181B] dark:text-[#D4D4D8]">
                   <Inline>{item.witness}</Inline>
                 </div>
               </div>

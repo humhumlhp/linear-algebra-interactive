@@ -69,15 +69,15 @@ export function useSection53() {
 
   const regime =
     Math.abs(modLam - 1) < 0.03
-      ? "Pure Rotation on Circle (|λ| = 1)"
+      ? "Pure Rotation on Circle (|Î»| = 1)"
       : modLam > 1
-        ? "Outward Spiral (|λ| > 1)"
-        : "Inward Spiral toward 0 (|λ| < 1)";
+        ? "Outward Spiral (|Î»| > 1)"
+        : "Inward Spiral toward 0 (|Î»| < 1)";
 
   const leftPane = (
     <div>
       <section id="t53-cn">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           <M>{String.raw`\mathbb{C}^n`}</M> &amp; Complex Euclidean Inner Product
         </h3>
         <Md>{`
@@ -88,7 +88,7 @@ For Example 2, $\\mathbf{u}=(1+i, i, 3-i)$ and $\\mathbf{v}=(1+i, 2, 4i)$ give $
       </section>
 
       <section id="t53-conj" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Complex Conjugate Eigenpairs</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Complex Conjugate Eigenpairs</h3>
         <Callout kind="theorem" tag="Theorem 5.3.4" title="Eigenvalues of Real Matrices Occur in Conjugate Pairs">
           <Md>{`
 If $A$ is a real $n \\times n$ matrix and $\\lambda = a + bi$ is a complex eigenvalue with eigenvector $\\mathbf{x} \\in \\mathbb{C}^n$, then $\\overline{\\lambda} = a - bi$ is also an eigenvalue with eigenvector $\\overline{\\mathbf{x}}$.
@@ -97,7 +97,7 @@ If $A$ is a real $n \\times n$ matrix and $\\lambda = a + bi$ is a complex eigen
         <Callout
           kind="example"
           tag="Example 3"
-          title="Complex Eigenvalues λ = ±i"
+          title="Complex Eigenvalues Î» = Â±i"
           action={{
             label: "Load Example 3",
             onClick: () => {
@@ -112,7 +112,7 @@ If $A$ is a real $n \\times n$ matrix and $\\lambda = a + bi$ is a complex eigen
       </section>
 
       <section id="t53-spiral" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Rotation-Scaling Factorization</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Rotation-Scaling Factorization</h3>
         <Callout
           kind="theorem"
           tag="Theorems 5.3.7 & 5.3.8"
@@ -159,8 +159,8 @@ Every real $2\\times 2$ matrix with complex eigenvalues is similar to such a mat
             range={3.5}
             draw={(api) => {
               api.drawGrid();
-              api.drawLabel([2.8, 0], "Re(λ)", api.palette.axis, [0, 14]);
-              api.drawLabel([0, 3.0], "Im(λ)", api.palette.axis, [8, 0]);
+              api.drawLabel([2.8, 0], "Re(Î»)", api.palette.axis, [0, 14]);
+              api.drawLabel([0, 3.0], "Im(Î»)", api.palette.axis, [8, 0]);
 
               // Unit circle in complex plane
               const [cx, cy] = api.toPx([0, 0]);
@@ -185,30 +185,30 @@ Every real $2\\times 2$ matrix with complex eigenvalues is similar to such a mat
                 api.ctx.restore();
                 api.drawSegment([l1.re, l1.im], [l2.re, l2.im], api.palette.r, { dashed: true, width: 1.5 });
               }
-              api.drawArrow([0, 0], [l1.re, l1.im], api.palette.u, { width: 2.5, label: `λ₁ = ${cFmt(l1, 2)}` });
-              api.drawArrow([0, 0], [l2.re, l2.im], api.palette.v, { width: 2.5, label: `λ₂ = ${cFmt(l2, 2)}` });
+              api.drawArrow([0, 0], [l1.re, l1.im], api.palette.u, { width: 2.5, label: `Î»â‚ = ${cFmt(l1, 2)}` });
+              api.drawArrow([0, 0], [l2.re, l2.im], api.palette.v, { width: 2.5, label: `Î»â‚‚ = ${cFmt(l2, 2)}` });
             }}
           />
 
           <div className="glass-tile space-y-3 rounded-2xl p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-4">
-              <MatrixGridInput label="Real 2×2 Matrix A" matrix={A} onChange={setA} step={0.5} min={-6} max={6} />
+              <MatrixGridInput label="Real 2Ã—2 Matrix A" matrix={A} onChange={setA} step={0.5} min={-6} max={6} />
               <div className="flex-1 space-y-2">
                 <MetricCard label="Eigenvalues (Conjugate Pair)" accent={eig.isComplex ? palette.r : palette.u}>
-                  λ₁ = {cFmt(eig.eigenvalues[0], 2)} · λ₂ = {cFmt(eig.eigenvalues[1], 2)}
+                  Î»â‚ = {cFmt(eig.eigenvalues[0], 2)} Â· Î»â‚‚ = {cFmt(eig.eigenvalues[1], 2)}
                 </MetricCard>
-                <MetricCard label="Modulus |λ| & Angle φ">
-                  |λ| = {fmt(cAbs(eig.eigenvalues[0]), 3)} · φ = {fmt(radToDeg(cArg(eig.eigenvalues[0])), 1)}°
+                <MetricCard label="Modulus |Î»| & Angle Ï†">
+                  |Î»| = {fmt(cAbs(eig.eigenvalues[0]), 3)} Â· Ï† = {fmt(radToDeg(cArg(eig.eigenvalues[0])), 1)}Â°
                 </MetricCard>
               </div>
             </div>
 
             {eig.isComplex && eig.complexPairs.length === 2 && (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <MetricCard label={`Eigenvector x for λ₁ = ${cFmt(eig.complexPairs[0].lambda, 2)}`} accent={palette.u}>
+                <MetricCard label={`Eigenvector x for Î»â‚ = ${cFmt(eig.complexPairs[0].lambda, 2)}`} accent={palette.u}>
                   ({cFmt(eig.complexPairs[0].vector[0], 2)}, {cFmt(eig.complexPairs[0].vector[1], 2)})
                 </MetricCard>
-                <MetricCard label={`Conjugate x̄ for λ₂ = ${cFmt(eig.complexPairs[1].lambda, 2)}`} accent={palette.v}>
+                <MetricCard label={`Conjugate xÌ„ for Î»â‚‚ = ${cFmt(eig.complexPairs[1].lambda, 2)}`} accent={palette.v}>
                   ({cFmt(eig.complexPairs[1].vector[0], 2)}, {cFmt(eig.complexPairs[1].vector[1], 2)})
                 </MetricCard>
               </div>
@@ -219,9 +219,9 @@ Every real $2\\times 2$ matrix with complex eigenvalues is similar to such a mat
         <>
           <PresetBar
             presets={[
-              { id: "inward", label: "Inward Spiral (|λ| < 1)" },
-              { id: "circle", label: "Pure Rotation (|λ| = 1)" },
-              { id: "outward", label: "Outward Spiral (|λ| > 1)" },
+              { id: "inward", label: "Inward Spiral (|Î»| < 1)" },
+              { id: "circle", label: "Pure Rotation (|Î»| = 1)" },
+              { id: "outward", label: "Outward Spiral (|Î»| > 1)" },
             ]}
             onSelect={(id) => {
               if (id === "inward") {
@@ -243,7 +243,7 @@ Every real $2\\times 2$ matrix with complex eigenvalues is similar to such a mat
 
           <Canvas2D
             range={5}
-            handles={[{ id: "x0", pos: x0, color: palette.u, label: "x₀" }]}
+            handles={[{ id: "x0", pos: x0, color: palette.u, label: "xâ‚€" }]}
             onDrag={(_id, pos) => setX0(pos)}
             draw={(api) => {
               api.drawGrid();
@@ -251,10 +251,10 @@ Every real $2\\times 2$ matrix with complex eigenvalues is similar to such a mat
                 api.drawSegment(spiralPts[i], spiralPts[i + 1], api.palette.r, { width: 2 });
                 api.drawPoint(spiralPts[i + 1], api.palette.v, { radius: 3.5 });
               }
-              api.drawArrow([0, 0], x0, api.palette.u, { width: 2.8, label: "x₀" });
+              api.drawArrow([0, 0], x0, api.palette.u, { width: 2.8, label: "xâ‚€" });
               if (spiralPts.length > 1) {
                 const last = spiralPts[spiralPts.length - 1];
-                api.drawArrow([0, 0], last, api.palette.v, { width: 2.4, label: `C^${spiralPts.length - 1}x₀` });
+                api.drawArrow([0, 0], last, api.palette.v, { width: 2.4, label: `C^${spiralPts.length - 1}xâ‚€` });
               }
             }}
           />
@@ -270,9 +270,9 @@ Every real $2\\times 2$ matrix with complex eigenvalues is similar to such a mat
               <button
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
-                className="rounded-xl bg-[#1C1C1E] px-3.5 py-1.5 font-sans text-xs font-semibold text-white transition hover:bg-[#2563EB]"
+                className="rounded-xl bg-[#1A1A1A] px-3.5 py-1.5 font-sans text-xs font-semibold text-white transition hover:bg-[#2563EB]"
               >
-                {playing ? "Pause Animation" : "Animate Cᵏx₀"}
+                {playing ? "Pause Animation" : "Animate Cáµxâ‚€"}
               </button>
               <MetricCard label="Behavior" accent={modLam > 1.03 ? palette.bad : modLam < 0.97 ? palette.good : palette.u}>
                 {regime}

@@ -35,7 +35,7 @@ export function useSection54() {
   const ode = solveOdeDiagonalizable(A, y0);
   const yAtT = ode.evalAt(tProbe);
 
-  // Build SVG time-series paths for y1(t), y2(t) on t ∈ [-0.6, 0.8]
+  // Build SVG time-series paths for y1(t), y2(t) on t âˆˆ [-0.6, 0.8]
   const tMin = -0.6;
   const tMax = 0.8;
   const samples = 50;
@@ -56,7 +56,7 @@ export function useSection54() {
   const leftPane = (
     <div>
       <section id="t54-diag">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Diagonal Systems of Differential Equations</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Diagonal Systems of Differential Equations</h3>
         <Md>{`
 A first-order homogeneous linear system $\\mathbf{y}' = A\\mathbf{y}$ is trivial to solve when $A = D$ is diagonal, because the equations are **decoupled**:
 $$u_i'(t) = \\lambda_i u_i(t) \\implies u_i(t) = c_i e^{\\lambda_i t}$$
@@ -64,7 +64,7 @@ $$u_i'(t) = \\lambda_i u_i(t) \\implies u_i(t) = c_i e^{\\lambda_i t}$$
         <Callout
           kind="example"
           tag="Example 1"
-          title="3 × 3 Diagonal System"
+          title="3 Ã— 3 Diagonal System"
           action={{
             label: "Open Example 1",
             onClick: () => setLab("ex1"),
@@ -77,7 +77,7 @@ $$u_i'(t) = \\lambda_i u_i(t) \\implies u_i(t) = c_i e^{\\lambda_i t}$$
       </section>
 
       <section id="t54-coupled" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">4-Step Decoupling Procedure</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">4-Step Decoupling Procedure</h3>
         <Callout kind="theorem" tag="Diagonalization Method" title="Solving Coupled Systems y' = Ay">
           <Md>{`
 When $A$ is diagonalizable ($P^{-1}AP = D$):
@@ -90,7 +90,7 @@ When $A$ is diagonalizable ($P^{-1}AP = D$):
         <Callout
           kind="example"
           tag="Example 2"
-          title="Coupled 2 × 2 System"
+          title="Coupled 2 Ã— 2 System"
           action={{
             label: "Load Example 2",
             onClick: () => {
@@ -109,7 +109,7 @@ $$y_1(t) = 2e^{2t} - e^{-3t}, \\qquad y_2(t) = 2e^{2t} + 4e^{-3t}$$
       </section>
 
       <section id="t54-phase" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Phase Portraits &amp; Stability</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Phase Portraits &amp; Stability</h3>
         <Md>{`
 The signs of the eigenvalues govern qualitative stability near the origin:
 - All $\\lambda_i < 0$: trajectories decay into the origin (**stable sink**).
@@ -129,7 +129,7 @@ The signs of the eigenvalues govern qualitative stability near the origin:
         onChange={setLab}
         options={[
           { id: "phase", label: "Phase Portrait & Curves", badge: "Ex. 2" },
-          { id: "ex1", label: "Diagonal System (3×3)", badge: "Ex. 1" },
+          { id: "ex1", label: "Diagonal System (3Ã—3)", badge: "Ex. 1" },
         ]}
       />
 
@@ -172,7 +172,7 @@ The signs of the eigenvalues govern qualitative stability near the origin:
                     const bn = norm(b);
                     if (bn > 1e-5) {
                       const pt = scale(5.8 / bn, [b[0], b[1]]) as Vec2;
-                      api.drawLabel(pt, `λ${idx + 1}=${fmt(g.lambda, 1)}`, col, [4, -6]);
+                      api.drawLabel(pt, `Î»${idx + 1}=${fmt(g.lambda, 1)}`, col, [4, -6]);
                     }
                   }
                 });
@@ -227,11 +227,11 @@ The signs of the eigenvalues govern qualitative stability near the origin:
             {ode.diagonalizable && (
               <div className="rounded-xl border border-slate-200/70 bg-white/70 p-2.5 dark:border-white/10 dark:bg-white/5">
                 <div className="mb-1 flex items-center justify-between font-sans text-[11px] font-semibold">
-                  <span className="text-slate-500">Solution Curves y₁(t), y₂(t)</span>
+                  <span className="text-slate-500">Solution Curves yâ‚(t), yâ‚‚(t)</span>
                   <span className="font-mono text-xs">
-                    <span style={{ color: palette.u }}>y₁({fmt(tProbe, 2)})={fmt(yAtT[0], 2)}</span>
-                    {" · "}
-                    <span style={{ color: palette.v }}>y₂({fmt(tProbe, 2)})={fmt(yAtT[1], 2)}</span>
+                    <span style={{ color: palette.u }}>yâ‚({fmt(tProbe, 2)})={fmt(yAtT[0], 2)}</span>
+                    {" Â· "}
+                    <span style={{ color: palette.v }}>yâ‚‚({fmt(tProbe, 2)})={fmt(yAtT[1], 2)}</span>
                   </span>
                 </div>
                 <svg viewBox="0 0 330 110" className="h-24 w-full">
@@ -248,7 +248,7 @@ The signs of the eigenvalues govern qualitative stability near the origin:
               <div className="flex flex-wrap items-start gap-4">
                 <MatrixDisplay label="P" matrix={ode.P} />
                 <MatrixDisplay label="D" matrix={ode.D} />
-                <MetricCard label="Decoupled c = P⁻¹y(0)" accent={palette.u}>
+                <MetricCard label="Decoupled c = Pâ»Â¹y(0)" accent={palette.u}>
                   {fmtVec(ode.c, 2)}
                 </MetricCard>
               </div>
@@ -262,7 +262,7 @@ The signs of the eigenvalues govern qualitative stability near the origin:
       ) : (
         <div className="glass-tile space-y-4 rounded-2xl p-4 sm:p-5">
           <div className="font-sans text-xs font-bold uppercase tracking-wider text-slate-500">
-            Example 1 — Decoupled 3 × 3 Diagonal System
+            Example 1 â€” Decoupled 3 Ã— 3 Diagonal System
           </div>
           <D>{String.raw`\mathbf{y}' = \begin{bmatrix}3 & 0 & 0\\ 0 & -2 & 0\\ 0 & 0 & 5\end{bmatrix}\mathbf{y} \implies \begin{cases} y_1(t) = ${fmt(diagY0[0])}e^{3t}\\ y_2(t) = ${fmt(diagY0[1])}e^{-2t}\\ y_3(t) = ${fmt(diagY0[2])}e^{5t}\end{cases}`}</D>
           <VecInput
@@ -275,13 +275,13 @@ The signs of the eigenvalues govern qualitative stability near the origin:
           />
           <Slider label="Time t" value={tDiag} min={-1} max={1} step={0.05} onChange={setTDiag} color={palette.r} />
           <div className="grid grid-cols-3 gap-2">
-            <MetricCard label="y₁(t) = c₁e³ᵗ" accent={palette.u}>
+            <MetricCard label="yâ‚(t) = câ‚eÂ³áµ—" accent={palette.u}>
               {fmt(diagY0[0] * Math.exp(3 * tDiag), 3)}
             </MetricCard>
-            <MetricCard label="y₂(t) = c₂e⁻²ᵗ" accent={palette.good}>
+            <MetricCard label="yâ‚‚(t) = câ‚‚eâ»Â²áµ—" accent={palette.good}>
               {fmt(diagY0[1] * Math.exp(-2 * tDiag), 3)}
             </MetricCard>
-            <MetricCard label="y₃(t) = c₃e⁵ᵗ" accent={palette.v}>
+            <MetricCard label="yâ‚ƒ(t) = câ‚ƒeâµáµ—" accent={palette.v}>
               {fmt(diagY0[2] * Math.exp(5 * tDiag), 3)}
             </MetricCard>
           </div>

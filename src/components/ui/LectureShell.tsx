@@ -176,8 +176,8 @@ export function LectureShell({
 
  const navContent = (
   <>
-   <div className="mb-3 flex items-center justify-between border-b border-slate-900/10 pb-2.5 dark:border-white/10">
-    <span className="font-display text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+   <div className="mb-4 flex items-center justify-between border-b border-[#E5E5E7] pb-3 dark:border-[#2A2A2E]">
+    <span className="font-display text-xs font-bold uppercase tracking-wider text-[#555555] dark:text-[#A1A1AA]">
      Chapter {activeChapter} Modules
     </span>
     <span className="rounded-md border border-[#E5E5E7] bg-[#FAFAF8] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#111113] dark:text-[#A1A1AA]">
@@ -185,7 +185,7 @@ export function LectureShell({
     </span>
    </div>
 
-   <nav className="space-y-1" aria-label={`Chapter ${activeChapter} sections`}>
+   <nav className="space-y-1.5" aria-label={`Chapter ${activeChapter} sections`}>
     {sections.map((s) => {
      const active = s.id === activeSection;
      return (
@@ -196,17 +196,17 @@ export function LectureShell({
          onSelectSection(s.id);
          setMobileNavOpen(false);
         }}
-        className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left font-sans text-xs font-medium transition ${
+        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left font-sans text-xs font-medium transition-all duration-200 ${
          active
-          ? "border border-[#E7E7E9] bg-[#FAFAF8] font-semibold text-[#1C1C1E] dark:border-[#2A2A2E] dark:bg-[#232326] dark:text-white"
-          : "border border-transparent text-[#1C1C1E]/75 hover:border-[#74747B]/30 hover:bg-[#FAFAF8] hover:text-[#1C1C1E] dark:text-slate-400 dark:hover:border-white/10 dark:hover:bg-white/5 dark:hover:text-white"
+          ? "border border-[#E5E5E7] bg-[#FAFAF8] font-semibold text-[#1A1A1A] dark:border-[#2A2A2E] dark:bg-[#232326] dark:text-white"
+          : "border border-transparent text-[#555555] hover:border-[#E5E5E7] hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:text-[#A1A1AA] dark:hover:border-[#2A2A2E] dark:hover:bg-[#232326] dark:hover:text-white"
         }`}
        >
         <span
-         className={`rounded-lg px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+         className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
           active
-           ? "bg-[#1C1C1E] text-[#FFFFFF] shadow-xs"
-           : "bg-white text-slate-500 dark:bg-white/10 dark:text-slate-400"
+           ? "bg-[#2563EB] text-white"
+           : "bg-[#FAFAF8] text-[#555555] dark:bg-white/10 dark:text-[#A1A1AA]"
          }`}
         >
          {s.id}
@@ -220,13 +220,13 @@ export function LectureShell({
        </button>
 
        {active && (
-        <div className="ml-4 mt-1.5 space-y-0.5 border-l border-[#E7E7E9] pl-2.5 dark:border-[#2A2A2E]">
+        <div className="ml-4 mt-1.5 space-y-1 border-l border-[#E5E5E7] pl-3 dark:border-[#2A2A2E]">
          {s.topics.map((t) => (
           <button
            key={t.id}
            type="button"
            onClick={() => jumpToTopic(t.id)}
-           className="block w-full truncate rounded-lg px-2 py-1 text-left font-sans text-[11px] font-medium text-slate-500 transition hover:bg-white hover:text-[#1C1C1E] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-[#74747B]"
+           className="block w-full truncate rounded-lg px-2 py-1 text-left font-sans text-xs font-medium text-[#555555] transition-colors duration-200 hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
           >
            {t.title}
           </button>
@@ -238,10 +238,10 @@ export function LectureShell({
     })}
    </nav>
 
-   {/* Translucent Glass Progress Tile */}
+   {/* Progress Tile */}
    <div className="mt-auto pt-4">
-    <div className="glass-tile p-3">
-     <div className="flex items-center justify-between font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <div className="glass-tile p-4">
+     <div className="flex items-center justify-between font-sans text-[11px] font-semibold uppercase tracking-wider text-[#555555] dark:text-[#A1A1AA]">
       <span>Progress</span>
       <button
         type="button"
@@ -250,15 +250,15 @@ export function LectureShell({
       >
         Reset
       </button>
-      <span className="font-mono font-bold text-[#1C1C1E] dark:text-[#A1A1AA]">{progressPct}%</span>
+      <span className="font-mono font-bold text-[#1A1A1A] dark:text-white">{progressPct}%</span>
      </div>
-     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
+     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E5E7] dark:bg-[#2A2A2E]">
       <div
-       className="h-full rounded-full bg-[#10B981] dark:bg-[#34D399] transition-all duration-300"
+       className="h-full rounded-full bg-[#2563EB] transition-all duration-300"
        style={{ width: `${progressPct}%` }}
       />
      </div>
-     <div className="mt-2 font-sans text-[10px] text-slate-400">
+     <div className="mt-2 font-sans text-[11px] text-[#555555] dark:text-[#A1A1AA]">
       Anton, Rorres &amp; Kaul · 12th ed.
      </div>
     </div>
@@ -307,7 +307,7 @@ export function LectureShell({
         onClick={() => setMode(tab.id)}
         className={`rounded-lg px-4 py-2 font-sans text-xs font-semibold transition-all duration-200 ${
          mode === tab.id
-          ? "bg-[#1A1A1A] text-white dark:bg-white dark:text-[#111113]"
+          ? "bg-[#2563EB] text-white shadow-xs"
           : "text-[#555555] hover:bg-[#FAFAF8] hover:text-[#1A1A1A] dark:text-[#A1A1AA] dark:hover:bg-[#232326] dark:hover:text-white"
         }`}
        >
@@ -328,7 +328,7 @@ export function LectureShell({
      onClick={() => setMobileNavOpen(false)}
     >
      <aside
-      className="thin-scroll flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[#E7E7E9] bg-white p-4 dark:border-[#2A2A2E] dark:bg-[#18181B]"
+      className="thin-scroll flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[#E5E5E7] bg-white p-4 dark:border-[#2A2A2E] dark:bg-[#18181B]"
       onClick={(e) => e.stopPropagation()}
      >
       {navContent}

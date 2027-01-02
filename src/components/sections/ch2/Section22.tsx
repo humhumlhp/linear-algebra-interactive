@@ -54,10 +54,10 @@ export function useSection22() {
     setDetFactor((f) => f / mult);
     const multLabel =
       op.type === "swap"
-        ? "× (−1)"
+        ? "Ã— (âˆ’1)"
         : op.type === "scale"
-          ? `× ${fmt(op.k, 2)}`
-          : "× 1 (unchanged)";
+          ? `Ã— ${fmt(op.k, 2)}`
+          : "Ã— 1 (unchanged)";
     setLog((prev) => [...prev, { label: formatRowOp(op), multLabel }]);
   };
 
@@ -82,7 +82,7 @@ export function useSection22() {
       return copy;
     });
     setMatrix(next);
-    setLog((prev) => [...prev, { label: "C₄ ← C₄ − 3C₁ (column replacement)", multLabel: "× 1 (unchanged)" }]);
+    setLog((prev) => [...prev, { label: "Câ‚„ â† Câ‚„ âˆ’ 3Câ‚ (column replacement)", multLabel: "Ã— 1 (unchanged)" }]);
   };
 
   const applyNextAutoStep = () => {
@@ -93,7 +93,7 @@ export function useSection22() {
   const leftPane = (
     <div>
       <section id="t22-ops">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Row Operations &amp; Determinants
         </h3>
         <Callout kind="theorem" tag="Theorem 2.2.3" title="How Elementary Row Operations Affect det(A)">
@@ -109,7 +109,7 @@ By $\\det(A^T) = \\det(A)$, the **exact same three rules** hold for elementary *
       </section>
 
       <section id="t22-ex" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">
           Textbook Examples 3 &amp; 4
         </h3>
         <Callout
@@ -128,7 +128,7 @@ For $A = \\begin{bmatrix}0 & 1 & 5\\\\ 3 & -6 & 9\\\\ 2 & 6 & 1\\end{bmatrix}$, 
         <Callout
           kind="example"
           tag="Example 4"
-          title="Single Column Operation Shortcut (det = −546)"
+          title="Single Column Operation Shortcut (det = âˆ’546)"
           action={{
             label: "Load Example 4",
             onClick: () => loadPreset("ex4"),
@@ -141,7 +141,7 @@ For the $4 \\times 4$ matrix in Example 4, a single column replacement $C_4 \\le
       </section>
 
       <section id="t22-check" className="mt-6">
-        <h3 className="font-sans text-lg font-bold text-[#1C1C1E] dark:text-white">Concept Check</h3>
+        <h3 className="font-sans text-lg font-bold text-[#1A1A1A] dark:text-white">Concept Check</h3>
         <ConceptCheckList items={CONCEPT_CHECKS_CH2["2.2"]} />
       </section>
     </div>
@@ -155,7 +155,7 @@ For the $4 \\times 4$ matrix in Example 4, a single column replacement $C_4 \\le
           onSelect={(id) => loadPreset(id as "ex3" | "ex4")}
           presets={[
             { id: "ex3", label: "Ex. 3: Row Reduction (det = 165)" },
-            { id: "ex4", label: "Ex. 4: 4×4 Column Op (det = −546)" },
+            { id: "ex4", label: "Ex. 4: 4Ã—4 Column Op (det = âˆ’546)" },
           ]}
         />
 
@@ -163,12 +163,12 @@ For the $4 \\times 4$ matrix in Example 4, a single column replacement $C_4 \\le
           <MatrixDisplay label="Current Matrix B" matrix={matrix} digits={2} />
           <div className="grid flex-1 grid-cols-1 gap-2">
             <MetricCard label="Running Multiplier Badge" accent="#2563EB">
-              det(A) = ({fmt(detFactor, 3)}) · det(B)
+              det(A) = ({fmt(detFactor, 3)}) Â· det(B)
             </MetricCard>
             <MetricCard label="Current Matrix Status" accent={cls.isTriangular ? "#059669" : undefined}>
               {cls.isTriangular
                 ? `Triangular! Diagonal product = ${fmt(diagProd, 2)}`
-                : "Not yet triangular — keep reducing"}
+                : "Not yet triangular â€” keep reducing"}
             </MetricCard>
             <MetricCard label="Recovered Original det(A)" accent="#059669">
               {fmt(detFactor * curDet, 2)} (exact: {fmt(originalDet, 2)})
@@ -176,15 +176,15 @@ For the $4 \\times 4$ matrix in Example 4, a single column replacement $C_4 \\le
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E7E7E9] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5E5E7] bg-[#FAFAF8] p-2.5 dark:border-[#2A2A2E] dark:bg-[#18181B]">
           <select
             value={opType}
             onChange={(e) => setOpType(e.target.value as "swap" | "scale" | "add")}
             className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold dark:border-white/15 dark:bg-white/10"
           >
-            <option value="add">Row replace (×1)</option>
-            <option value="swap">Row swap (×−1)</option>
-            <option value="scale">Row scale (×k)</option>
+            <option value="add">Row replace (Ã—1)</option>
+            <option value="swap">Row swap (Ã—âˆ’1)</option>
+            <option value="scale">Row scale (Ã—k)</option>
           </select>
 
           <label className="flex items-center gap-1 text-xs">
@@ -235,7 +235,7 @@ For the $4 \\times 4$ matrix in Example 4, a single column replacement $C_4 \\le
           <button
             type="button"
             onClick={applyManual}
-            className="rounded-lg bg-[#1C1C1E] px-2.5 py-1 text-xs font-semibold text-white dark:bg-white dark:text-[#1C1C1E]"
+            className="rounded-lg bg-[#1A1A1A] px-2.5 py-1 text-xs font-semibold text-white dark:bg-white dark:text-[#1A1A1A]"
           >
             Apply Row Op
           </button>
@@ -246,7 +246,7 @@ For the $4 \\times 4$ matrix in Example 4, a single column replacement $C_4 \\le
               onClick={applySingleColOpEx4}
               className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
             >
-              Apply Ex. 4 Shortcut (C₄ − 3C₁)
+              Apply Ex. 4 Shortcut (Câ‚„ âˆ’ 3Câ‚)
             </button>
           )}
 
@@ -269,7 +269,7 @@ For the $4 \\times 4$ matrix in Example 4, a single column replacement $C_4 \\le
         </div>
 
         {log.length > 0 && (
-          <div className="rounded-xl border border-[#E7E7E9] bg-white p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
+          <div className="rounded-xl border border-[#E5E5E7] bg-white p-3 dark:border-[#2A2A2E] dark:bg-[#18181B]">
             <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Determinant Multiplier Trail
             </div>
